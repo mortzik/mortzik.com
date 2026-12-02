@@ -1,15 +1,38 @@
-tagline: Sound, perception & polyrhythm.
 roles: Electronic music · Soundtrack · Audio-visual
-intro: Iranian electronic music producer and soundtrack composer working between sound, perception and the moving image.
-bio: |-
-  Mortzik is an Iranian electronic music producer and soundtrack composer with a background in electronics engineering. Drawing on synesthesia, he builds intricate polyrhythms and immersive soundscapes that sit between sound and perception.
+intro: >-
+  Iranian electronic music producer and soundtrack composer working between
+  sound, perception and the moving image.
+hero_slides:
+  - image: /images/web/brightfestival12.jpg
+    caption: Luminary — Bright Festival, Leipzig 2021
+  - image: /images/web/tcs-2-09-e-img_6240.jpg
+    caption: NOXTE IV — TCS Berlin 2021
+  - image: /images/web/brightfestival9.jpg
+    caption: Luminary — Kunstkraftwerk Leipzig 2021
+  - image: /images/web/tcs-2-06-dsc09404.jpg
+    caption: NOXTE IV — Bethanien, Berlin 2021
+  - image: /images/web/brightfestival10.jpg
+    caption: Luminary — Bright Festival, Leipzig 2021
+  - image: /images/web/tcs-2-10-e-img_6245.jpg
+    caption: NOXTE IV — TCS Berlin 2021
+tagline: Sound, perception & polyrhythm.
+bio: >-
+  Mortzik is an Iranian electronic music producer and soundtrack composer with a
+  background in electronics engineering. Drawing on synesthesia, he builds
+  intricate polyrhythms and immersive soundscapes that sit between sound and
+  perception.
 
-  Alongside his releases, he works closely with visual artists on audio-visual installations. His work with Amir Mahrav has been shown at Tehran Contemporary Sounds in Berlin and at Bright Festival in Kunstkraftwerk Leipzig, and he composed the music for the Constructed digital art gallery. Recent projects include *Fractal*, with Amirali Khatibi and Helia Jalnick, and *V.04*, with Helia Jalnick.
-portrait: ""
+
+  Alongside his releases, he works closely with visual artists on audio-visual
+  installations. His work with Amir Mahrav has been shown at Tehran Contemporary
+  Sounds in Berlin and at Bright Festival in Kunstkraftwerk Leipzig, and he
+  composed the music for the Constructed digital art gallery. Recent projects
+  include *Fractal*, with Amirali Khatibi and Helia Jalnick, and *V.04*, with
+  Helia Jalnick.
+portrait: /images/_DSC9647.JPG
 email: mortzik@icloud.com
 spotify_artist_id: 0WtDQZO3kj4LH0rTwA5Lis
 soundcloud_url: https://soundcloud.com/mortzik
-youtube_playlist: ""
 youtube_videos:
   - url: https://www.youtube.com/watch?v=mJnYMX5117U
     title: Fractal
@@ -50,16 +73,3 @@ social_links:
     url: https://t.me/mortzik
   - label: Instagram
     url: https://www.instagram.com/mortzik
-hero_slides:
-  - image: /images/web/brightfestival12.jpg
-    caption: Luminary — Bright Festival, Leipzig 2021
-  - image: /images/web/tcs-2-09-e-img_6240.jpg
-    caption: NOXTE IV — TCS Berlin 2021
-  - image: /images/web/brightfestival9.jpg
-    caption: Luminary — Kunstkraftwerk Leipzig 2021
-  - image: /images/web/tcs-2-06-dsc09404.jpg
-    caption: NOXTE IV — Bethanien, Berlin 2021
-  - image: /images/web/brightfestival10.jpg
-    caption: Luminary — Bright Festival, Leipzig 2021
-  - image: /images/web/tcs-2-10-e-img_6245.jpg
-    caption: NOXTE IV — TCS Berlin 2021
