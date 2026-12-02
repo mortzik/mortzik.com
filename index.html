@@ -94,7 +94,21 @@
       {%- endif %}
     </section>
 
-    <!-- ABOUT -->
+    <!-- ABOUT: with an About photo the bio sits over a full-width picture; otherwise portrait beside text -->
+    {%- if s.about_image and s.about_image != "" %}
+    {%- assign about_side = s.about_text_side | default: "right" %}
+    <section id="about" class="about-full text-{{ about_side }}">
+      <div class="section about-head"><h2 class="section-title"><span>About</span></h2></div>
+      <div class="about-stage">
+        <img class="about-photo" src="{{ s.about_image }}" alt="Mortzik performing live" loading="lazy" style="object-position: {{ s.about_focus | default: 'center' }};">
+        <div class="about-overlay">
+          <div class="about-text">
+            {{ s.bio | markdownify }}
+          </div>
+        </div>
+      </div>
+    </section>
+    {%- else %}
     <section id="about" class="section">
       <h2 class="section-title"><span>About</span></h2>
       <div class="about-grid">
@@ -110,6 +124,7 @@
         </div>
       </div>
     </section>
+    {%- endif %}
 
     <!-- LISTEN -->
     <section id="listen" class="section">

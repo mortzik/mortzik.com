@@ -216,6 +216,27 @@ a { color: inherit; }
 .about-text p { color: var(--dim); margin-bottom: 18px; font-size: 17px; }
 .about-text p:first-child { color: var(--fg); font-size: clamp(20px, 2.4vw, 28px); line-height: 1.35; font-weight: 400; }
 
+/* About with a full-width photo: the bio sits on the quiet side of the picture */
+.about-head { padding-bottom: 0; }
+.about-stage { position: relative; min-height: min(92vh, 860px); overflow: hidden; display: flex; align-items: center; }
+.about-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.about-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.text-right .about-stage::after { background: linear-gradient(90deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.85) 100%), linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 86%, #000 100%); }
+.text-left .about-stage::after  { background: linear-gradient(270deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.85) 100%), linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 14%, rgba(0,0,0,0) 86%, #000 100%); }
+.about-overlay { position: relative; z-index: 1; width: 100%; max-width: 1220px; margin: 0 auto; padding: 80px clamp(16px, 4vw, 48px); display: flex; }
+.text-right .about-overlay { justify-content: flex-end; }
+.about-overlay .about-text { max-width: 520px; text-shadow: 0 1px 18px rgba(0,0,0,.6); }
+.about-overlay .about-text p { color: #d4d4d4; }
+.about-overlay .about-text p:first-child { color: var(--fg); }
+@media (max-width: 760px) {
+  /* phones: photo on top, bio below it */
+  .about-stage { display: block; min-height: 0; }
+  .about-photo { position: relative; height: 62vh; }
+  .about-stage::after { background: linear-gradient(180deg, rgba(0,0,0,0) 45%, #000 62vh) !important; }
+  .about-overlay { margin-top: -18vh; padding-top: 0; padding-bottom: 40px; }
+  .about-overlay .about-text { max-width: none; }
+}
+
 /* ---------- Music ---------- */
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .player iframe {
