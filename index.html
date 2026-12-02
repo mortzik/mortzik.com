@@ -9,7 +9,8 @@
 {%- assign yt_videos = s.youtube_videos | where_exp: "v", "v.url != ''" -%}
 {%- assign has_video = false -%}
 {%- if yt_videos.size > 0 %}{% assign has_video = true %}{% endif -%}
-{%- if s.youtube_playlist and s.youtube_playlist != "" %}{% assign has_video = true %}{% endif -%}
+{%- assign yt_playlist = s.youtube_playlist | default: "" -%}
+{%- if yt_playlist != "" %}{% assign has_video = true %}{% endif -%}
 {%- assign artist_url = "https://open.spotify.com/artist/" | append: s.spotify_artist_id -%}
 <!doctype html>
 <html lang="en">
@@ -174,14 +175,14 @@
     {%- if has_video %}
     <section id="video" class="section">
       <h2 class="section-title"><span>Video</span></h2>
-      <div class="video{% if yt_videos.size > 1 and s.youtube_playlist == "" %} with-list{% endif %}"
-           data-playlist="{{ s.youtube_playlist | escape }}">
+      <div class="video{% if yt_videos.size > 1 and yt_playlist == "" %} with-list{% endif %}"
+           data-playlist="{{ yt_playlist | escape }}">
         <div class="video-frame">
           <iframe title="Mortzik videos on YouTube" loading="lazy"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        {%- if yt_videos.size > 0 and s.youtube_playlist == "" %}
+        {%- if yt_videos.size > 0 and yt_playlist == "" %}
         <div class="video-side">
         <ol class="video-list">
           {%- for v in yt_videos %}

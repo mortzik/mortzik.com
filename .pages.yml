@@ -5,6 +5,7 @@ media:
   input: images
   output: /images
   categories: [image]
+  rename: safe   # uploads get web-safe names (lower case, no spaces or leading underscores)
 
 content:
   - name: releases
