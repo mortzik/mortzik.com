@@ -82,6 +82,13 @@ content:
       - { name: tagline, label: Tagline, type: string }
       - { name: bio, label: Bio, type: text, description: "Leave an empty line between paragraphs." }
       - { name: portrait, label: Portrait photo, type: image, description: "Shown next to the bio. Leave empty to show the logo." }
+      - { name: about_image, label: About photo (full width), type: image, description: "Large photo behind the bio. When set, it replaces the portrait layout." }
+      - name: about_text_side
+        label: Bio position on the About photo
+        type: select
+        options:
+          values: [right, left]
+      - { name: about_focus, label: About photo focus, type: string, description: "Which part of the photo stays in view when cropped, e.g. '30% center' keeps the left side." }
       - { name: email, label: Contact email, type: string }
       - { name: spotify_artist_id, label: Spotify artist ID, type: string }
       - { name: soundcloud_url, label: SoundCloud profile URL, type: string }

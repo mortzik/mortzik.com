@@ -73,3 +73,6 @@ social_links:
     url: https://t.me/mortzik
   - label: Instagram
     url: https://www.instagram.com/mortzik
+about_image: /images/web/about/blue-wall.jpg
+about_text_side: right
+about_focus: 30% center
