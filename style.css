@@ -520,7 +520,15 @@ footer {
 .glass .slide-info,
 .glass .latest,
 .glass .about-overlay .about-text,
-.glass .to-top {
+.glass .to-top,
+.glass .work,
+.glass .releases,
+.glass .video-frame,
+.glass .video-side,
+.glass .sc,
+.glass .player iframe,
+.glass .more-releases,
+.glass .lb-close {
   background: linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 45%, rgba(255,255,255,.09) 100%);
   backdrop-filter: blur(var(--glass-blur)) saturate(170%) brightness(1.05);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%) brightness(1.05);
@@ -550,3 +558,66 @@ footer {
   .glass .about-overlay .about-text { padding: 24px 20px; border-radius: 22px; }
   .glass .slide-info { border-radius: 18px; }
 }
+
+/* Glass, part 2: the rest of the page */
+.glass .work, .glass .releases, .glass .video-frame, .glass .video-side, .glass .sc, .glass .more-releases {
+  --glass-blur: 16px;
+}
+/* Works: separate glass cards instead of a ruled grid */
+.glass .works { gap: 18px; background: none; border: 0; }
+.glass .work { border-radius: 24px; overflow: hidden; }
+.glass .work-img { margin: -32px -28px 12px; }
+/* Releases: one glass panel; rows keep their dividers */
+.glass .releases { border-radius: 24px; padding: 6px 22px; overflow: hidden; }
+.glass .releases li:last-child { border-bottom: 0; }
+.glass .releases li:hover { background: rgba(255,255,255,.06); padding-left: 10px; }
+.glass .releases .cover { border-radius: 8px; }
+/* Video and players */
+.glass .video-frame { border-radius: 22px; overflow: hidden; }
+.glass .video-side { border-radius: 22px; overflow: hidden; }
+.glass .video-list { border-top: 0; }
+.glass .video-list button:hover { background: rgba(255,255,255,.07); }
+.glass .sc { border-radius: 22px; }
+.glass .sc-art { border-radius: 10px; }
+.glass .sc-list button:hover { background: rgba(255,255,255,.07); }
+.glass .player iframe { border-radius: 22px; }
+/* Gallery photos and buttons */
+.glass .shot { border-radius: 16px; }
+.glass .more-releases { border-radius: 999px; }
+.glass .lb-close { border-radius: 999px; }
+/* Logos: a glass disc appears behind each logo on hover */
+.glass .platforms a { border-radius: 22px; border: 1px solid transparent; transition: color .2s, background .25s, border-color .25s, box-shadow .25s, transform .25s; }
+
+/* Hover: glass lifts, its rim and top light brighten */
+.glass .nav nav a:hover { color: var(--accent); }
+.glass .menu-toggle, .glass .latest, .glass .to-top, .glass .work, .glass .more-releases, .glass .lb-close, .glass .sc-play, .glass .slide-info {
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.glass .menu-toggle:hover,
+.glass .latest:hover,
+.glass .to-top:hover,
+.glass .work:hover,
+.glass .more-releases:hover,
+.glass .lb-close:hover,
+.glass .platforms a:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,.5);
+  background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.08) 45%, rgba(255,255,255,.13) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    inset 1px 0 0 rgba(255,255,255,.18),
+    0 16px 50px rgba(0,0,0,.45),
+    0 0 0 1px rgba(255,255,255,.06);
+}
+.glass .platforms a:hover { backdrop-filter: blur(16px) saturate(170%); -webkit-backdrop-filter: blur(16px) saturate(170%); }
+.glass .work:hover { background: linear-gradient(160deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.04) 45%, rgba(255,255,255,.08) 100%); }
+.glass .more-releases:hover, .glass .lb-close:hover { color: var(--fg); }
+.glass .sc-play:hover:not(:disabled) { box-shadow: 0 0 0 6px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.4); }
+/* pressing a glass button squashes it slightly */
+.glass .menu-toggle:active, .glass .latest:active, .glass .to-top:active, .glass .more-releases:active, .glass .platforms a:active { transform: translateY(0) scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .glass * { transition: none !important; }
+  .glass .menu-toggle:hover, .glass .latest:hover, .glass .to-top:hover, .glass .work:hover, .glass .more-releases:hover, .glass .platforms a:hover { transform: none; }
+}
+.glass .releases:not(.expanded) li:nth-child(8) { border-bottom: 0; }
