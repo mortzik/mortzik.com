@@ -4,3 +4,4 @@ url: https://mortzik.com
 exclude:
   - README.md
   - .pages.yml
+  - skills-lock.json
