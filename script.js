@@ -378,7 +378,7 @@
     edge: .35,         // brightness of the outline
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
-    imageFringe: 1,    // 1 = over a picture the colour fringe takes the picture's colours
+    imageFringe: 1,    // 1 = over a picture or brand logo the fringe takes its colours
     flatRest: 1,       // 1 = at rest the lens goes flat: no shine, colour, bend or shadow
     restEdge: .25,     // outline brightness at rest (0 = no outline)
     restFill: 0,       // soft fill at rest: above 0 lighter, below 0 darker
@@ -521,6 +521,18 @@
     return out;
   }
 
+  // fringe colours for a brand logo: its brand colour (Instagram: its gradient)
+  const hexToRgb = h => { h = h.trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); const n = parseInt(h, 16); return isNaN(n) ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  function logoColours(item) {
+    const a = item.matches && item.matches("[data-brand]") ? item : item.querySelector && item.querySelector("[data-brand]");
+    if (!a) return null;
+    if (a.dataset.brand === "instagram") return { a: "253 89 73", b: "40 90 235", c: "214 36 159" };
+    const rgb = hexToRgb(getComputedStyle(a).getPropertyValue("--brand"));
+    if (!rgb) return null;
+    const light = rgb.map(v => Math.round(v + (255 - v) * .35));
+    return { a: rgb.join(" "), b: rgb.join(" "), c: light.join(" ") };
+  }
+
   const lenses = [];
   function attach(name, container, itemSel, opts = {}) {
     if (!container) return;
@@ -563,7 +575,7 @@
       lens.style.setProperty("--hold-x", Math.max(.5, (cfg.swellX * 2) / w + 1).toFixed(4));
       lens.style.setProperty("--hold-y", Math.max(.5, (cfg.swellY * 2) / h + 1).toFixed(4));
       // fringe colours: from the picture under the lens, else the default pink / blue / green
-      const pic = cfg.imageFringe ? pictureColours(item.tagName === "IMG" ? item : item.querySelector("img")) : null;
+      const pic = cfg.imageFringe ? (pictureColours(item.tagName === "IMG" ? item : item.querySelector("img")) || logoColours(item)) : null;
       if (pic) { lens.style.setProperty("--fr-a", pic.a); lens.style.setProperty("--fr-b", pic.b); lens.style.setProperty("--fr-c", pic.c); }
       else ["--fr-a", "--fr-b", "--fr-c"].forEach(v => lens.style.removeProperty(v));
       if (quiet) return;
@@ -670,7 +682,7 @@
       ["Colour fringe", [
         ["fringe", "While gliding", 0, 1, .05, ""],
         ["fringeRest", "At rest", 0, 1, .05, ""],
-        ["imageFringe", "Take colours from the picture underneath", 0, 1, 1, ""],
+        ["imageFringe", "Take colours from the picture or logo underneath", 0, 1, 1, ""],
       ]],
       ["Glass", [
         ["brightness", "Brightness", .8, 1.6, .01, "×"],
