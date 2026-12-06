@@ -378,12 +378,14 @@
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
     flatRest: 1,       // 1 = at rest the lens goes flat: no shine, colour, bend or shadow
+    restEdge: .25,     // outline brightness at rest (0 = no outline)
+    restFill: 0,       // soft fill at rest: above 0 lighter, below 0 darker
     // glass containers ("pads") behind the releases and the streaming logos
     relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 20, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
     logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
@@ -551,6 +553,8 @@
     v("--lens-blur", cfg.blur + "px");
     v("--lens-tint", cfg.tint); v("--lens-edge", cfg.edge); v("--lens-hi", cfg.highlight); v("--lens-shadow", cfg.shadow);
     v("--lens-fringe", cfg.fringe); v("--lens-fringe-rest", cfg.fringeRest);
+    v("--lens-rest-edge", cfg.restEdge);
+    v("--lens-rest-fill", cfg.restFill >= 0 ? `rgb(255 255 255 / ${cfg.restFill})` : `rgb(0 0 0 / ${-cfg.restFill})`);
   }
   function apply() {
     lensVars(root, cfg);
@@ -625,6 +629,8 @@
         ["highlight", "Top shine", 0, .8, .02, ""],
         ["shadow", "Shadow", 0, 1, .05, ""],
         ["flatRest", "Flat at rest (no glow)", 0, 1, 1, ""],
+        ["restEdge", "Outline at rest", 0, 1, .02, ""],
+        ["restFill", "Fill at rest (− darker, + lighter)", -.5, .5, .01, ""],
       ]],
       ["Releases pad", [
         ["relWidth", "Width", 40, 100, 1, "%"],
