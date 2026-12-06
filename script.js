@@ -356,17 +356,17 @@
     settle: 1500,       // ms without moving before the lens counts as "at rest"
     fade: 2000,         // ms for the bend and fringe to fade out at rest
     squash: 2,         // px the lens squashes along its travel while gliding
-    swellX: 0,         // px the lens grows (or shrinks, if negative) sideways when it settles
-    swellY: 0,         // px the lens grows in height when it settles
+    swellX: -10,       // px the lens grows (or shrinks, if negative) sideways when it settles
+    swellY: -10,       // px the lens grows (or shrinks) in height when it settles
     padX: 10,          // extra px around items, sideways
     padY: 10,          // extra px around items, in height
     round: 100,        // % roundness of the corners
-    bend: 12,          // px how far the rim pulls content in (Chrome/Edge)
-    rim: 26,           // px width of the bending rim (Chrome/Edge)
+    bend: 22,          // px how far the rim pulls content in (Chrome/Edge)
+    rim: 4,            // px width of the bending rim (Chrome/Edge)
     magnify: 0,        // px magnification in the middle (Chrome/Edge)
     spread: 7,         // % colour split at the rim (Chrome/Edge)
     restBend: 1,       // 1 = keep the bend on at rest (Chrome/Edge)
-    fringe: .8,        // colour fringe strength while gliding
+    fringe: 1,        // colour fringe strength while gliding
     fringeRest: .3,     // colour fringe strength at rest
     brightness: 1.18,
     saturation: 1.6,
@@ -377,8 +377,8 @@
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
     // glass containers ("pads") behind the releases and the streaming logos
-    relWidth: 100, relRow: 16, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
-    logoWidth: 100, logoSize: 40, logoRow: 23, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
+    relWidth: 100, relRow: 16, relRadius: 30, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
+    logoWidth: 100, logoSize: 40, logoRow: 23, logoRadius: 30, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   let cfg = { ...DEFAULTS };
   if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
