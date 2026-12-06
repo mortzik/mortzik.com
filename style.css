@@ -835,3 +835,13 @@ footer {
 }
 .glass .contact-links a { padding: 20px 22px 16px; }
 .lens-on .glass .contact-links { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Published pad tuning (also what visitors without the lens see).
+   Desktop: the values chosen on the tuning page. Phones: full-width pad, logos sized to fit. */
+#release-list { --row-py: 20px; }
+@media (min-width: 761px) {
+  #listen .platforms { --logo-size: 50px; --logo-py: 30px; --pad-ex: -30px; --pad-ey: -30px; }
+}
+@media (max-width: 760px) {
+  #listen .platforms { --logo-size: 40px; --logo-py: 22px; }
+}
