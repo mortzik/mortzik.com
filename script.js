@@ -329,23 +329,56 @@
   });
 })();
 
-// Liquid lens (test mode: add ?lens=1 to the address, or set lens_effect in the panel).
-// A glass bubble glides to whichever row or logo the pointer is over. In Chrome and
-// Edge it magnifies and bends what is underneath with an SVG displacement filter and
-// a colour fringe; Safari and Firefox cannot filter the backdrop that way, so there it
-// keeps the frost, rim and fringe without the bend.
+// Liquid lens. On with ?lens=1 (this tab) or the "Liquid lens on hover" switch in the
+// panel; ?lens=tune also opens the tuning panel; ?lens=0 turns it off for the tab.
+// A glass bubble glides to whichever row, card or logo the pointer is over. In Chrome
+// and Edge a rim ring bends what's underneath (SVG displacement backdrop filter) with
+// a colour fringe; Safari and Firefox can't filter the backdrop that way.
 (() => {
   const root = document.documentElement;
   const qs = new URLSearchParams(location.search).get("lens");
-  let on = document.body.dataset.lens === "on";
+  let on = document.body.dataset.lens === "on", tune = false;
   try {
-    if (qs === "1") sessionStorage.setItem("lens", "1");
+    if (qs === "1" || qs === "tune") sessionStorage.setItem("lens", qs);
     if (qs === "0") sessionStorage.removeItem("lens");
-    if (sessionStorage.getItem("lens") === "1") on = true;
-  } catch (e) { if (qs === "1") on = true; }
+    const st = sessionStorage.getItem("lens");
+    if (st) on = true;
+    if (st === "tune") tune = true;
+  } catch (e) { if (qs === "1" || qs === "tune") on = true; if (qs === "tune") tune = true; }
   if (qs === "0") on = false;
   if (!on || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   root.classList.add("lens-on");
+
+  // ---- every adjustable setting, with the current look as defaults ----
+  const DEFAULTS = {
+    glide: 380,        // ms to glide to a new item
+    bounce: 0,         // 0 = no overshoot … 1 = springy
+    settle: 460,       // ms without moving before the lens counts as "at rest"
+    fade: 500,         // ms for the bend and fringe to fade out at rest
+    squash: 0,         // px the lens squashes along its travel while gliding
+    swellX: 0,         // px the lens grows sideways when it settles
+    swellY: 0,         // px the lens grows in height when it settles
+    padX: 0,           // extra px around items, sideways
+    padY: 0,           // extra px around items, in height
+    round: 100,        // % roundness of the corners
+    bend: 12,          // px how far the rim pulls content in (Chrome/Edge)
+    rim: 26,           // px width of the bending rim (Chrome/Edge)
+    magnify: 0,        // px magnification in the middle (Chrome/Edge)
+    spread: 7,         // % colour split at the rim (Chrome/Edge)
+    restBend: 0,       // 1 = keep the bend on at rest (Chrome/Edge)
+    fringe: .5,        // colour fringe strength while gliding
+    fringeRest: 0,     // colour fringe strength at rest
+    brightness: 1.18,
+    saturation: 1.6,
+    contrast: 1.05,
+    blur: 0,           // px frost
+    tint: .10,         // white tint of the glass
+    edge: .35,         // brightness of the outline
+    highlight: .26,    // brightness of the top shine
+    shadow: .45,       // drop shadow
+  };
+  let cfg = { ...DEFAULTS };
+  if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
 
   const ua = navigator.userAgent;
   const canBend = /Chrome\/|Edg\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
@@ -361,17 +394,14 @@
   let filterCount = 0;
   const mapCache = new Map();
 
-  // Displacement map, in pixels: a gentle magnification across the middle and a
-  // stronger inward bend in a narrow band at the rounded rim (like a glass bead).
-  // Returns the map and the filter scale that encodes those pixel shifts.
-  function makeMap(w, h, r, maxBand = 26) {
-    const key = `${w}x${h}x${r}x${maxBand}`;
+  // Displacement map in pixels: optional magnification in the middle, and a rim band
+  // where content is sampled from further out, so it is squeezed in under the edge.
+  function makeMap(w, h, r, maxBand) {
+    const band = Math.max(4, Math.min(Math.min(w, h) * 0.45, maxBand));
+    const R = Math.min(cfg.bend, band * 0.9), M = cfg.magnify;
+    const key = [w, h, r, band, R, M].join("x");
     if (mapCache.has(key)) return mapCache.get(key);
-    const m0 = Math.min(w, h);
-    const band = Math.max(8, Math.min(m0 * 0.38, maxBand)); // width of the rim where content is squeezed
-    const R = Math.min(band * 0.55, 12);        // how far beyond the lens the rim reaches, px
-    const M = 0;                                 // no magnification in the middle
-    const S = 2 * (M + R) + 2;                  // feDisplacementMap scale
+    const S = 2 * (M + R) + 2;
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const g = c.getContext("2d"), img = g.createImageData(w, h), d = img.data;
@@ -380,13 +410,10 @@
       const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
       const sd = Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
       const depth = Math.max(0, -sd);
-      // outward normal of the rounded rectangle at this point
       let nx, ny;
       if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
-      // interior: magnify (sample closer to the centre)
       const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
-      // rim: sample outward, so content near the edge is squeezed in rather than warped
       const t = Math.pow(Math.max(0, 1 - depth / band), 2);
       const dx = mx + nx * R * t, dy = my + ny * R * t;
       const i = (y * w + x) * 4;
@@ -425,59 +452,58 @@
     const m = makeMap(w, h, r, maxBand);
     im.setAttribute("href", m.url);
     im.setAttribute("width", w); im.setAttribute("height", h);
+    const k = cfg.spread / 100;
     const maps = filter.f.querySelectorAll("feDisplacementMap");
-    maps[0].setAttribute("scale", m.S * 1.00);  // red
-    maps[1].setAttribute("scale", m.S * 1.035); // green
-    maps[2].setAttribute("scale", m.S * 1.07);  // blue: the spread shows as a fringe at the rim
+    maps[0].setAttribute("scale", m.S);
+    maps[1].setAttribute("scale", m.S * (1 + k / 2));
+    maps[2].setAttribute("scale", m.S * (1 + k));
     return m.band;
   }
 
-  // A lens for one list: it glides between the items inside the container.
+  const lenses = [];
   function attach(container, itemSel, opts = {}) {
     if (!container) return;
-    const padX = opts.padX ?? opts.pad ?? 0, padY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
+    const basePadX = opts.padX ?? opts.pad ?? 0, basePadY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
-    // The lens is a frame holding two sibling layers: crisp glass across the middle and,
-    // in Chrome/Edge, a ring at the rim that bends what's underneath. Only the rim is
-    // filtered, so text in the middle stays sharp and the rim bend can stay on at rest.
+    // two sibling layers: crisp glass across the middle, and a rim ring that bends
     const lens = document.createElement("div");
     lens.className = "lens";
     lens.setAttribute("aria-hidden", "true");
-    lens.style.borderRadius = radius + "px";
     lens.innerHTML = '<span class="lens-glass"></span><span class="lens-rim"></span>';
     container.append(lens);
     const rim = lens.querySelector(".lens-rim"), glass = lens.querySelector(".lens-glass");
     const filter = canBend ? makeFilter() : null;
-    if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter = `url(#${filter.id}) saturate(160%) brightness(1.18) contrast(1.05)`;
-    let current = null, lastX = null, sizeKey = "", settle = 0;
+    if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter =
+      `url(#${filter.id}) blur(var(--lens-blur)) saturate(var(--lens-sat)) brightness(var(--lens-bri)) contrast(var(--lens-con))`;
+    let current = null, last = null, sizeKey = "", settle = 0;
 
-    function moveTo(item) {
+    function moveTo(item, quiet) {
+      const padX = basePadX + cfg.padX, padY = basePadY + cfg.padY;
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
       const w = Math.round(r.width + padX * 2), h = Math.round(r.height + padY * 2);
       const x = r.left - cr.left + container.scrollLeft - padX;
       const y = r.top - cr.top + container.scrollTop - padY;
-      const rad = Math.min(radius, h / 2, w / 2);
-      if (filter && `${w}x${h}` !== sizeKey) { sizeKey = `${w}x${h}`; const band = sizeFilter(filter, w, h, Math.round(rad), opts.maxBand) + "px"; rim.style.padding = band; glass.style.padding = band; }
+      const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
+      const key = `${w}x${h}x${rad}`;
+      if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), opts.maxBand ?? cfg.rim) + "px"; rim.style.padding = band; glass.style.padding = band; }
       lens.style.width = w + "px"; lens.style.height = h + "px";
       lens.style.left = x + "px"; lens.style.top = y + "px";
       lens.style.borderRadius = rad + "px";
-      lens.style.setProperty("--hold-x", (Math.min(8, w * .04) / w).toFixed(4));
-      lens.style.setProperty("--hold-y", (Math.min(12, h * .16) / h).toFixed(4));
-      // stretch along the direction of travel, then settle
-      if (!reduced && lastX !== null && current !== item) {
-        const dx = x - lastX, dy = y - parseFloat(lens.dataset.y || y);
-        const horizontal = Math.abs(dx) > Math.abs(dy);
-        // squash by a few pixels whatever the item size, so wide rows don't jump
-        const st = Math.min(.1, 10 / Math.max(1, horizontal ? w : h));
+      lens.style.setProperty("--hold-x", ((cfg.swellX * 2) / w + 1).toFixed(4));
+      lens.style.setProperty("--hold-y", ((cfg.swellY * 2) / h + 1).toFixed(4));
+      if (quiet) return;
+      if (!reduced && cfg.squash > 0 && last && current !== item) {
+        const horizontal = Math.abs(x - last.x) > Math.abs(y - last.y);
+        const st = Math.min(.25, cfg.squash / Math.max(1, horizontal ? w : h));
         lens.style.setProperty("--st", st.toFixed(4));
         lens.classList.remove("stretch-x", "stretch-y"); void lens.offsetWidth;
         lens.classList.add(horizontal ? "stretch-x" : "stretch-y");
       }
-      lastX = x; lens.dataset.y = y;
-      // while gliding the colour fringe is strong; once settled the lens swells a little
-      // past the item (like holding a finger on it) and the fringe fades to a soft edge
-      if (!reduced) { lens.classList.remove("held"); lens.classList.add("moving"); clearTimeout(settle);
-        settle = setTimeout(() => { lens.classList.remove("moving"); lens.classList.add("held"); }, 460); }
+      last = { x, y };
+      if (!reduced) {
+        lens.classList.remove("held"); lens.classList.add("moving"); clearTimeout(settle);
+        settle = setTimeout(() => { lens.classList.remove("moving"); lens.classList.add("held"); }, cfg.settle);
+      }
       if (!lens.classList.contains("show")) {
         lens.classList.add("no-anim"); void lens.offsetWidth;
         lens.classList.remove("no-anim"); lens.classList.add("show");
@@ -488,9 +514,26 @@
       const item = e.target.closest(itemSel);
       if (item && container.contains(item) && item !== current) moveTo(item);
     });
-    container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving", "held"); clearTimeout(settle); current = null; lastX = null; });
-    container.addEventListener("scroll", () => { if (current) moveTo(current); }, { passive: true });
+    container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving", "held"); clearTimeout(settle); current = null; last = null; });
+    container.addEventListener("scroll", () => { if (current) moveTo(current, true); }, { passive: true });
+    lenses.push({ refresh: () => { sizeKey = ""; if (current) moveTo(current, true); } });
   }
+
+  function apply() {
+    const v = (k, val) => root.style.setProperty(k, val);
+    const b = cfg.bounce;
+    v("--lens-glide", cfg.glide + "ms");
+    v("--lens-ease", `cubic-bezier(.22, ${(.8 + b * .9).toFixed(2)}, ${(.24 + b * .1).toFixed(2)}, ${(1 + b * .6).toFixed(2)})`);
+    v("--lens-fade", cfg.fade + "ms");
+    v("--lens-bri", cfg.brightness); v("--lens-sat", cfg.saturation); v("--lens-con", cfg.contrast);
+    v("--lens-blur", cfg.blur + "px");
+    v("--lens-tint", cfg.tint); v("--lens-edge", cfg.edge); v("--lens-hi", cfg.highlight); v("--lens-shadow", cfg.shadow);
+    v("--lens-fringe", cfg.fringe); v("--lens-fringe-rest", cfg.fringeRest);
+    root.classList.toggle("lens-restbend", !!cfg.restBend);
+    mapCache.clear();
+    lenses.forEach(l => l.refresh());
+  }
+  apply();
 
   attach(document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
   attach(document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
@@ -500,4 +543,97 @@
   document.querySelectorAll(".platforms").forEach(ul => attach(ul, "li", { padX: ul.classList.contains("contact-links") ? 20 : 6, padY: 4, radius: 26 }));
   attach(document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
   document.querySelectorAll(".gallery").forEach(g => attach(g, ".shot", { pad: 4, radius: 20 }));
+
+  if (tune) buildPanel();
+
+  // ---- tuning panel (only with ?lens=tune) ----
+  function buildPanel() {
+    const GROUPS = [
+      ["Motion", [
+        ["glide", "Glide time", 100, 1200, 10, "ms"],
+        ["bounce", "Bounce", 0, 1, .05, ""],
+        ["squash", "Squash while gliding", 0, 30, 1, "px"],
+        ["settle", "Rest after", 100, 1500, 20, "ms"],
+      ]],
+      ["Shape", [
+        ["padX", "Extra width", -12, 24, 1, "px"],
+        ["padY", "Extra height", -12, 24, 1, "px"],
+        ["round", "Corner roundness", 0, 100, 1, "%"],
+        ["swellX", "Swell at rest, width", 0, 20, 1, "px"],
+        ["swellY", "Swell at rest, height", 0, 20, 1, "px"],
+      ]],
+      ["Edge bend (Chrome / Edge)", [
+        ["bend", "Bend strength", 0, 30, 1, "px"],
+        ["rim", "Rim width", 4, 60, 1, "px"],
+        ["magnify", "Magnify middle", 0, 20, 1, "px"],
+        ["spread", "Colour split", 0, 30, 1, "%"],
+        ["restBend", "Keep bend at rest", 0, 1, 1, ""],
+        ["fade", "Fade to rest", 0, 2000, 50, "ms"],
+      ]],
+      ["Colour fringe", [
+        ["fringe", "While gliding", 0, 1, .05, ""],
+        ["fringeRest", "At rest", 0, 1, .05, ""],
+      ]],
+      ["Glass", [
+        ["brightness", "Brightness", .8, 1.6, .01, "×"],
+        ["saturation", "Saturation", .5, 2.5, .05, "×"],
+        ["contrast", "Contrast", .8, 1.4, .01, "×"],
+        ["blur", "Frost", 0, 20, .5, "px"],
+        ["tint", "White tint", 0, .4, .01, ""],
+        ["edge", "Outline", 0, 1, .05, ""],
+        ["highlight", "Top shine", 0, .8, .02, ""],
+        ["shadow", "Shadow", 0, 1, .05, ""],
+      ]],
+    ];
+    const panel = document.createElement("aside");
+    panel.className = "lens-tuner";
+    panel.setAttribute("aria-label", "Lens settings");
+    panel.innerHTML = `<div class="lt-head"><strong>Lens settings</strong><button type="button" data-act="min" aria-label="Collapse">–</button></div>
+      <div class="lt-body"></div>
+      <div class="lt-foot"><button type="button" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div>
+      <textarea class="lt-out" readonly hidden></textarea>`;
+    const body = panel.querySelector(".lt-body");
+    const fmt = (v, step, unit) => (step < 1 ? (+v).toFixed(step < .05 ? 2 : 2).replace(/0$/, "") : Math.round(v)) + unit;
+    const inputs = {};
+    GROUPS.forEach(([title, rows]) => {
+      const fs = document.createElement("fieldset");
+      fs.innerHTML = `<legend>${title}</legend>`;
+      rows.forEach(([k, label, min, max, step, unit]) => {
+        const id = "lt-" + k;
+        const row = document.createElement("label");
+        row.className = "lt-row";
+        row.htmlFor = id;
+        if (min === 0 && max === 1 && step === 1) {
+          row.innerHTML = `<span>${label}</span><input id="${id}" type="checkbox"${cfg[k] ? " checked" : ""}>`;
+          const inp = row.querySelector("input");
+          inp.addEventListener("change", () => { cfg[k] = inp.checked ? 1 : 0; save(); });
+          inputs[k] = { set: v => { inp.checked = !!v; } };
+        } else {
+          row.innerHTML = `<span>${label}</span><output></output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${cfg[k]}">`;
+          const inp = row.querySelector("input"), out = row.querySelector("output");
+          const show = () => { out.textContent = fmt(inp.value, step, unit); };
+          show();
+          inp.addEventListener("input", () => { cfg[k] = +inp.value; show(); save(); });
+          inputs[k] = { set: v => { inp.value = v; show(); } };
+        }
+        fs.append(row);
+      });
+      body.append(fs);
+    });
+    function save() { try { localStorage.setItem("lensTune", JSON.stringify(cfg)); } catch (e) {} apply(); }
+    const changed = () => { const o = {}; Object.keys(DEFAULTS).forEach(k => { if (cfg[k] !== DEFAULTS[k]) o[k] = cfg[k]; }); return o; };
+    panel.addEventListener("click", e => {
+      const act = e.target.closest("button")?.dataset.act;
+      if (act === "min") { panel.classList.toggle("min"); e.target.textContent = panel.classList.contains("min") ? "+" : "–"; }
+      if (act === "reset") { cfg = { ...DEFAULTS }; Object.keys(inputs).forEach(k => inputs[k].set(cfg[k])); save(); }
+      if (act === "copy") {
+        const text = "lens " + JSON.stringify(changed());
+        const out = panel.querySelector(".lt-out"), btn = e.target;
+        const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = "Copy settings"; }, 1800); };
+        const fallback = () => { out.hidden = false; out.value = text; out.select(); done("Select and copy below"); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done("Copied"), fallback); else fallback();
+      }
+    });
+    document.body.append(panel);
+  }
 })();
