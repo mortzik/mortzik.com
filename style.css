@@ -667,9 +667,9 @@ footer {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / calc(var(--lens-edge) * 2)),
     inset 0 -1px 1px rgb(255 255 255 / calc(var(--lens-edge) * .5)),
-    inset 3px 0 7px -2px rgb(255 40 120 / var(--lens-fringe-rest)),
-    inset -3px 0 7px -2px rgb(40 170 255 / var(--lens-fringe-rest)),
-    inset 0 -4px 9px -3px rgb(120 255 200 / calc(var(--lens-fringe-rest) * .55)),
+    inset 3px 0 7px -2px rgb(var(--fr-a, 255 40 120) / var(--lens-fringe-rest)),
+    inset -3px 0 7px -2px rgb(var(--fr-b, 40 170 255) / var(--lens-fringe-rest)),
+    inset 0 -4px 9px -3px rgb(var(--fr-c, 120 255 200) / calc(var(--lens-fringe-rest) * .55)),
     0 12px 32px rgb(0 0 0 / var(--lens-shadow));
   transition: box-shadow var(--lens-fade) ease;
 }
@@ -677,9 +677,9 @@ footer {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / calc(var(--lens-edge) * 2)),
     inset 0 -1px 1px rgb(255 255 255 / calc(var(--lens-edge) * .5)),
-    inset 3px 0 7px -2px rgb(255 40 120 / var(--lens-fringe)),
-    inset -3px 0 7px -2px rgb(40 170 255 / var(--lens-fringe)),
-    inset 0 -4px 9px -3px rgb(120 255 200 / calc(var(--lens-fringe) * .55)),
+    inset 3px 0 7px -2px rgb(var(--fr-a, 255 40 120) / var(--lens-fringe)),
+    inset -3px 0 7px -2px rgb(var(--fr-b, 40 170 255) / var(--lens-fringe)),
+    inset 0 -4px 9px -3px rgb(var(--fr-c, 120 255 200) / calc(var(--lens-fringe) * .55)),
     0 12px 32px rgb(0 0 0 / var(--lens-shadow));
   transition-duration: .12s;
 }
@@ -824,3 +824,14 @@ footer {
 
 /* the releases lens may overhang its glass panel, like the menu lens */
 .lens-on .glass .releases, .lens-on .glass .video-side { overflow: visible; }
+
+/* Telegram and Instagram sit in a glass pad like the streaming logos */
+.glass .contact-links {
+  gap: 0; padding: 8px 10px; border-radius: 36px;
+  background: linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 45%, rgba(255,255,255,.09) 100%);
+  border: 1px solid rgba(255,255,255,.28);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), inset 1px 0 0 rgba(255,255,255,.12), 0 10px 40px rgba(0,0,0,.35);
+  backdrop-filter: blur(16px) saturate(170%); -webkit-backdrop-filter: blur(16px) saturate(170%);
+}
+.glass .contact-links a { padding: 20px 22px 16px; }
+.lens-on .glass .contact-links { backdrop-filter: none; -webkit-backdrop-filter: none; }

@@ -378,21 +378,23 @@
     edge: .35,         // brightness of the outline
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
+    imageFringe: 1,    // 1 = over a picture the colour fringe takes the picture's colours
     flatRest: 1,       // 1 = at rest the lens goes flat: no shine, colour, bend or shadow
     restEdge: .25,     // outline brightness at rest (0 = no outline)
     restFill: 0,       // soft fill at rest: above 0 lighter, below 0 darker
     // glass containers ("pads") behind the releases and the streaming logos
     relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 20, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
-    logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
+    logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 30, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","meet","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","meet","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","imageFringe","flatRest","restEdge","restFill"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
-    logos: { swellX: -15, swellY: -15, padX: -5, padY: 0, rim: 10, fringe: .8 },
+    logos: { swellX: -20, swellY: -20, padX: 10, padY: 10, rim: 32, fringe: .8, restFill: -.5, bend: 4 },
+    contact: { swellX: -20, swellY: -20, padX: 10, padY: 10, rim: 32, fringe: .8, restFill: -.5, bend: 4 },
     // iOS-style: the lens is taller than the bar and shrinks it at the edges
-    menu: { rim: 16, bend: 10, padY: 6 },
+    menu: { rim: 16, bend: 10, padY: 7, padX: 13 },
     // list panels: the lens overhangs the panel's sides and bends its edges like the menu
     releases: { rim: 16, bend: 10, padX: 6 },
     video: { rim: 16, bend: 10, padX: 6 },
@@ -491,6 +493,34 @@
     return m.band;
   }
 
+  // colours for the fringe, read from a picture: left half, right half, bottom; made
+  // bright enough to show as a glow. Same-origin images only; anything else returns null.
+  const colourCache = new WeakMap();
+  function pictureColours(img) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    if (colourCache.has(img)) return colourCache.get(img);
+    let out = null;
+    try {
+      const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0, 16, 16);
+      const d = g.getImageData(0, 0, 16, 16).data;
+      const avg = (x0, x1, y0, y1) => {
+        let r = 0, gg = 0, b = 0, n = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * 16 + x) * 4; r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+        r /= n; gg /= n; b /= n;
+        // push toward full brightness and a little more saturation
+        const mx = Math.max(r, gg, b, 1), mean = (r + gg + b) / 3;
+        const sat = v => mean + (v - mean) * 1.6;
+        const k = 255 / Math.max(sat(r), sat(gg), sat(b), 1);
+        return [sat(r), sat(gg), sat(b)].map(v => Math.max(0, Math.min(255, Math.round(v * k)))).join(" ");
+      };
+      out = { a: avg(0, 8, 0, 16), b: avg(8, 16, 0, 16), c: avg(0, 16, 10, 16) };
+    } catch (e) { out = null; }
+    colourCache.set(img, out);
+    return out;
+  }
+
   const lenses = [];
   function attach(name, container, itemSel, opts = {}) {
     if (!container) return;
@@ -532,6 +562,10 @@
       lens.style.borderRadius = rad + "px";
       lens.style.setProperty("--hold-x", Math.max(.5, (cfg.swellX * 2) / w + 1).toFixed(4));
       lens.style.setProperty("--hold-y", Math.max(.5, (cfg.swellY * 2) / h + 1).toFixed(4));
+      // fringe colours: from the picture under the lens, else the default pink / blue / green
+      const pic = cfg.imageFringe ? pictureColours(item.tagName === "IMG" ? item : item.querySelector("img")) : null;
+      if (pic) { lens.style.setProperty("--fr-a", pic.a); lens.style.setProperty("--fr-b", pic.b); lens.style.setProperty("--fr-c", pic.c); }
+      else ["--fr-a", "--fr-b", "--fr-c"].forEach(v => lens.style.removeProperty(v));
       if (quiet) return;
       if (!reduced && cfg.squash > 0 && last && current !== item) {
         const horizontal = Math.abs(x - last.x) > Math.abs(y - last.y);
@@ -600,7 +634,7 @@
   attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, barWidth: true, host: document.querySelector(".video-side") });
   attach("soundcloud", document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   attach("logos", document.querySelector("#listen .platforms"), "li", { padX: 6, padY: 4, radius: 26 });
-  attach("contact", document.querySelector(".contact-links"), "li", { padX: 20, padY: 4, radius: 26 });
+  attach("contact", document.querySelector(".contact-links"), "li", { padX: 6, padY: 4, radius: 26 });
   attach("works", document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
   document.querySelectorAll(".gallery").forEach(g => attach("gallery", g, ".shot", { pad: 4, radius: 20 }));
   apply();
@@ -636,6 +670,7 @@
       ["Colour fringe", [
         ["fringe", "While gliding", 0, 1, .05, ""],
         ["fringeRest", "At rest", 0, 1, .05, ""],
+        ["imageFringe", "Take colours from the picture underneath", 0, 1, 1, ""],
       ]],
       ["Glass", [
         ["brightness", "Brightness", .8, 1.6, .01, "×"],
