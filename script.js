@@ -393,6 +393,9 @@
     logos: { swellX: -15, swellY: -15, padX: -5, padY: 0, rim: 10, fringe: .8 },
     // iOS-style: the lens is taller than the bar and shrinks it at the edges
     menu: { rim: 16, bend: 10, padY: 6 },
+    // list panels: the lens overhangs the panel's sides and bends its edges like the menu
+    releases: { rim: 16, bend: 10, padX: 6 },
+    video: { rim: 16, bend: 10, padX: 6 },
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
@@ -594,7 +597,7 @@
   attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true, barHeight: true });
   attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
   attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18, barWidth: true });
-  attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9, barWidth: true, host: document.querySelector(".video-side") });
+  attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, barWidth: true, host: document.querySelector(".video-side") });
   attach("soundcloud", document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   attach("logos", document.querySelector("#listen .platforms"), "li", { padX: 6, padY: 4, radius: 26 });
   attach("contact", document.querySelector(".contact-links"), "li", { padX: 20, padY: 4, radius: 26 });
