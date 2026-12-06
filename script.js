@@ -365,7 +365,7 @@
     rim: 4,            // px width of the bending rim (Chrome/Edge)
     magnify: 0,        // px magnification in the middle (Chrome/Edge)
     spread: 7,         // % colour split at the rim (Chrome/Edge)
-    inward: 1,         // 1 = the rim bends inward (edges curve in), 0 = outward
+    inward: 0,         // 0 = edges shrink what's under them (iOS), 1 = edges stretch it
     restBend: 1,       // 1 = keep the bend on at rest (Chrome/Edge)
     fringe: 1,        // colour fringe strength while gliding
     fringeRest: .3,     // colour fringe strength at rest
@@ -388,6 +388,8 @@
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
     logos: { swellX: -15, swellY: -15, padX: -5, padY: 0, rim: 10, fringe: .8 },
+    // iOS-style: the lens is taller than the bar and shrinks it at the edges
+    menu: { rim: 24, bend: 14, padY: 8 },
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
@@ -605,7 +607,7 @@
         ["rim", "Rim width", 4, 60, 1, "px"],
         ["magnify", "Magnify middle", 0, 20, 1, "px"],
         ["spread", "Colour split", 0, 30, 1, "%"],
-        ["inward", "Bend inward", 0, 1, 1, ""],
+        ["inward", "Stretch edges instead of shrinking", 0, 1, 1, ""],
         ["restBend", "Keep bend at rest", 0, 1, 1, ""],
         ["fade", "Fade to rest", 0, 2000, 50, "ms"],
       ]],
