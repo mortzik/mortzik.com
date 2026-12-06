@@ -351,23 +351,23 @@
 
   // ---- every adjustable setting, with the current look as defaults ----
   const DEFAULTS = {
-    glide: 380,        // ms to glide to a new item
-    bounce: 0,         // 0 = no overshoot … 1 = springy
-    settle: 460,       // ms without moving before the lens counts as "at rest"
-    fade: 500,         // ms for the bend and fringe to fade out at rest
-    squash: 0,         // px the lens squashes along its travel while gliding
-    swellX: 0,         // px the lens grows sideways when it settles
+    glide: 330,        // ms to glide to a new item
+    bounce: .05,         // 0 = no overshoot … 1 = springy
+    settle: 1500,       // ms without moving before the lens counts as "at rest"
+    fade: 2000,         // ms for the bend and fringe to fade out at rest
+    squash: 2,         // px the lens squashes along its travel while gliding
+    swellX: 0,         // px the lens grows (or shrinks, if negative) sideways when it settles
     swellY: 0,         // px the lens grows in height when it settles
-    padX: 0,           // extra px around items, sideways
-    padY: 0,           // extra px around items, in height
+    padX: 10,          // extra px around items, sideways
+    padY: 10,          // extra px around items, in height
     round: 100,        // % roundness of the corners
     bend: 12,          // px how far the rim pulls content in (Chrome/Edge)
     rim: 26,           // px width of the bending rim (Chrome/Edge)
     magnify: 0,        // px magnification in the middle (Chrome/Edge)
     spread: 7,         // % colour split at the rim (Chrome/Edge)
-    restBend: 0,       // 1 = keep the bend on at rest (Chrome/Edge)
-    fringe: .5,        // colour fringe strength while gliding
-    fringeRest: 0,     // colour fringe strength at rest
+    restBend: 1,       // 1 = keep the bend on at rest (Chrome/Edge)
+    fringe: .8,        // colour fringe strength while gliding
+    fringeRest: .3,     // colour fringe strength at rest
     brightness: 1.18,
     saturation: 1.6,
     contrast: 1.05,
@@ -492,8 +492,8 @@
       lens.style.width = w + "px"; lens.style.height = h + "px";
       lens.style.left = x + "px"; lens.style.top = y + "px";
       lens.style.borderRadius = rad + "px";
-      lens.style.setProperty("--hold-x", ((cfg.swellX * 2) / w + 1).toFixed(4));
-      lens.style.setProperty("--hold-y", ((cfg.swellY * 2) / h + 1).toFixed(4));
+      lens.style.setProperty("--hold-x", Math.max(.5, (cfg.swellX * 2) / w + 1).toFixed(4));
+      lens.style.setProperty("--hold-y", Math.max(.5, (cfg.swellY * 2) / h + 1).toFixed(4));
       if (quiet) return;
       if (!reduced && cfg.squash > 0 && last && current !== item) {
         const horizontal = Math.abs(x - last.x) > Math.abs(y - last.y);
@@ -572,8 +572,8 @@
         ["padX", "Extra width", -12, 24, 1, "px"],
         ["padY", "Extra height", -12, 24, 1, "px"],
         ["round", "Corner roundness", 0, 100, 1, "%"],
-        ["swellX", "Swell at rest, width", 0, 20, 1, "px"],
-        ["swellY", "Swell at rest, height", 0, 20, 1, "px"],
+        ["swellX", "Swell at rest, width", -20, 20, 1, "px"],
+        ["swellY", "Swell at rest, height", -20, 20, 1, "px"],
       ]],
       ["Edge bend (Chrome / Edge)", [
         ["bend", "Bend strength", 0, 30, 1, "px"],

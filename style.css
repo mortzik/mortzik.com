@@ -626,10 +626,10 @@ footer {
 
 /* ---------- Liquid lens (see script.js; values come from its settings) ---------- */
 :root {
-  --lens-glide: 380ms; --lens-ease: cubic-bezier(.22, .8, .24, 1); --lens-fade: 500ms;
+  --lens-glide: 330ms; --lens-ease: cubic-bezier(.22, .85, .25, 1.03); --lens-fade: 2000ms;
   --lens-bri: 1.18; --lens-sat: 1.6; --lens-con: 1.05; --lens-blur: 0px;
   --lens-tint: .10; --lens-edge: .35; --lens-hi: .26; --lens-shadow: .45;
-  --lens-fringe: .5; --lens-fringe-rest: 0;
+  --lens-fringe: .8; --lens-fringe-rest: .3;
 }
 .lens {
   position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
