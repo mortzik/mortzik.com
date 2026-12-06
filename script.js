@@ -364,11 +364,11 @@
   // Displacement map, in pixels: a gentle magnification across the middle and a
   // stronger inward bend in a narrow band at the rounded rim (like a glass bead).
   // Returns the map and the filter scale that encodes those pixel shifts.
-  function makeMap(w, h, r) {
-    const key = `${w}x${h}x${r}`;
+  function makeMap(w, h, r, maxBand = 26) {
+    const key = `${w}x${h}x${r}x${maxBand}`;
     if (mapCache.has(key)) return mapCache.get(key);
     const m0 = Math.min(w, h);
-    const band = Math.max(8, Math.min(m0 * 0.38, 26)); // width of the rim where content is squeezed
+    const band = Math.max(8, Math.min(m0 * 0.38, maxBand)); // width of the rim where content is squeezed
     const R = Math.min(band * 0.55, 12);        // how far beyond the lens the rim reaches, px
     const M = 0;                                 // no magnification in the middle
     const S = 2 * (M + R) + 2;                  // feDisplacementMap scale
@@ -395,7 +395,7 @@
       d[i + 2] = 128; d[i + 3] = 255;
     }
     g.putImageData(img, 0, 0);
-    const out = { url: c.toDataURL(), S };
+    const out = { url: c.toDataURL(), S, band };
     mapCache.set(key, out);
     return out;
   }
@@ -420,15 +420,16 @@
     svg.append(f);
     return { id, f };
   }
-  function sizeFilter(filter, w, h, r) {
+  function sizeFilter(filter, w, h, r, maxBand) {
     const im = filter.f.querySelector("feImage");
-    const m = makeMap(w, h, r);
+    const m = makeMap(w, h, r, maxBand);
     im.setAttribute("href", m.url);
     im.setAttribute("width", w); im.setAttribute("height", h);
     const maps = filter.f.querySelectorAll("feDisplacementMap");
     maps[0].setAttribute("scale", m.S * 1.00);  // red
     maps[1].setAttribute("scale", m.S * 1.035); // green
     maps[2].setAttribute("scale", m.S * 1.07);  // blue: the spread shows as a fringe at the rim
+    return m.band;
   }
 
   // A lens for one list: it glides between the items inside the container.
@@ -436,15 +437,18 @@
     if (!container) return;
     const padX = opts.padX ?? opts.pad ?? 0, padY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
+    // The lens is a frame holding two sibling layers: crisp glass across the middle and,
+    // in Chrome/Edge, a ring at the rim that bends what's underneath. Only the rim is
+    // filtered, so text in the middle stays sharp and the rim bend can stay on at rest.
     const lens = document.createElement("div");
     lens.className = "lens";
     lens.setAttribute("aria-hidden", "true");
     lens.style.borderRadius = radius + "px";
+    lens.innerHTML = '<span class="lens-glass"></span><span class="lens-rim"></span>';
     container.append(lens);
+    const rim = lens.querySelector(".lens-rim"), glass = lens.querySelector(".lens-glass");
     const filter = canBend ? makeFilter() : null;
-    const CRISP = "saturate(140%) brightness(1.12)";
-    const bend = on => { if (filter) lens.style.backdropFilter = lens.style.webkitBackdropFilter = on ? `url(#${filter.id}) ${CRISP}` : CRISP; };
-    bend(false);
+    if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter = `url(#${filter.id}) saturate(160%) brightness(1.18) contrast(1.05)`;
     let current = null, lastX = null, sizeKey = "", settle = 0;
 
     function moveTo(item) {
@@ -453,10 +457,12 @@
       const x = r.left - cr.left + container.scrollLeft - padX;
       const y = r.top - cr.top + container.scrollTop - padY;
       const rad = Math.min(radius, h / 2, w / 2);
-      if (filter && `${w}x${h}` !== sizeKey) { sizeKey = `${w}x${h}`; sizeFilter(filter, w, h, Math.round(rad)); }
+      if (filter && `${w}x${h}` !== sizeKey) { sizeKey = `${w}x${h}`; const band = sizeFilter(filter, w, h, Math.round(rad), opts.maxBand) + "px"; rim.style.padding = band; glass.style.padding = band; }
       lens.style.width = w + "px"; lens.style.height = h + "px";
       lens.style.left = x + "px"; lens.style.top = y + "px";
       lens.style.borderRadius = rad + "px";
+      lens.style.setProperty("--hold-x", (Math.min(8, w * .04) / w).toFixed(4));
+      lens.style.setProperty("--hold-y", (Math.min(12, h * .16) / h).toFixed(4));
       // stretch along the direction of travel, then settle
       if (!reduced && lastX !== null && current !== item) {
         const dx = x - lastX, dy = y - parseFloat(lens.dataset.y || y);
@@ -468,9 +474,10 @@
         lens.classList.add(horizontal ? "stretch-x" : "stretch-y");
       }
       lastX = x; lens.dataset.y = y;
-      // the bend shows while the lens glides; at rest it is sharp, clean glass
-      if (filter && !reduced) { bend(true); lens.classList.add("moving"); clearTimeout(settle);
-        settle = setTimeout(() => { bend(false); lens.classList.remove("moving"); }, 480); }
+      // while gliding the colour fringe is strong; once settled the lens swells a little
+      // past the item (like holding a finger on it) and the fringe fades to a soft edge
+      if (!reduced) { lens.classList.remove("held"); lens.classList.add("moving"); clearTimeout(settle);
+        settle = setTimeout(() => { lens.classList.remove("moving"); lens.classList.add("held"); }, 460); }
       if (!lens.classList.contains("show")) {
         lens.classList.add("no-anim"); void lens.offsetWidth;
         lens.classList.remove("no-anim"); lens.classList.add("show");
@@ -481,15 +488,15 @@
       const item = e.target.closest(itemSel);
       if (item && container.contains(item) && item !== current) moveTo(item);
     });
-    container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving"); clearTimeout(settle); bend(false); current = null; lastX = null; });
+    container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving", "held"); clearTimeout(settle); current = null; lastX = null; });
     container.addEventListener("scroll", () => { if (current) moveTo(current); }, { passive: true });
   }
 
   attach(document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
   attach(document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
   attach(document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
-  attach(document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14 });
-  attach(document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14 });
+  attach(document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
+  attach(document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   document.querySelectorAll(".platforms").forEach(ul => attach(ul, "li", { padX: ul.classList.contains("contact-links") ? 20 : 6, padY: 4, radius: 26 }));
   attach(document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
   document.querySelectorAll(".gallery").forEach(g => attach(g, ".shot", { pad: 4, radius: 20 }));
