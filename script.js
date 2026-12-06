@@ -354,8 +354,7 @@
     glide: 330,        // ms to glide to a new item
     bounce: .05,         // 0 = no overshoot … 1 = springy
     settle: 1500,       // ms without moving before the lens counts as "at rest"
-    fade: 2000,
-    restTime: 900,     // ms for the lens to swell or shrink into its resting size         // ms for the bend and fringe to fade out at rest
+    fade: 2000,         // ms for the bend and fringe to fade out at rest
     squash: 2,         // px the lens squashes along its travel while gliding
     swellX: -10,       // px the lens grows (or shrinks, if negative) sideways when it settles
     swellY: -10,       // px the lens grows (or shrinks) in height when it settles
@@ -387,7 +386,7 @@
     logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","restTime","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","meet","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","meet","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
@@ -560,7 +559,6 @@
     v("--lens-glide", cfg.glide + "ms");
     v("--lens-ease", `cubic-bezier(.22, ${(.8 + b * .9).toFixed(2)}, ${(.24 + b * .1).toFixed(2)}, ${(1 + b * .6).toFixed(2)})`);
     v("--lens-fade", cfg.fade + "ms");
-    v("--lens-rest-time", cfg.restTime + "ms");
     v("--lens-bri", cfg.brightness); v("--lens-sat", cfg.saturation); v("--lens-con", cfg.contrast);
     v("--lens-blur", cfg.blur + "px");
     v("--lens-tint", cfg.tint); v("--lens-edge", cfg.edge); v("--lens-hi", cfg.highlight); v("--lens-shadow", cfg.shadow);
@@ -610,7 +608,6 @@
         ["bounce", "Bounce", 0, 1, .05, ""],
         ["squash", "Squash while gliding", 0, 30, 1, "px"],
         ["settle", "Rest after", 100, 1500, 20, "ms"],
-        ["restTime", "Shrink / swell to rest time", 0, 3000, 50, "ms"],
       ]],
       ["Shape", [
         ["padX", "Extra width", -12, 24, 1, "px"],

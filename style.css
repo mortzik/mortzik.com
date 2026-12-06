@@ -639,7 +639,7 @@ footer {
     top var(--lens-glide) var(--lens-ease),
     width var(--lens-glide) var(--lens-ease),
     height var(--lens-glide) var(--lens-ease),
-    scale var(--lens-scale-time, var(--lens-glide)) cubic-bezier(.3, 0, .2, 1),
+    scale var(--lens-glide) var(--lens-ease),
     border-radius .3s ease, opacity .25s ease;
   background: linear-gradient(160deg, rgb(255 255 255 / var(--lens-tint)), rgb(255 255 255 / calc(var(--lens-tint) * .2)) 50%, rgb(255 255 255 / calc(var(--lens-tint) * .6)));
 }
@@ -683,7 +683,7 @@ footer {
     0 12px 32px rgb(0 0 0 / var(--lens-shadow));
   transition-duration: .12s;
 }
-.lens.held { scale: var(--hold-x, 1) var(--hold-y, 1); --lens-scale-time: var(--lens-rest-time, 900ms); }
+.lens.held { scale: var(--hold-x, 1) var(--hold-y, 1); }
 .lens.show { opacity: 1; }
 .lens.no-anim { transition: none; }
 .lens.stretch-x { animation: lens-sx var(--lens-glide) ease-out; }
