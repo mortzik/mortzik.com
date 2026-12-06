@@ -808,3 +808,15 @@ footer {
 .lens-tuner.lt-one fieldset:not(.lt-lens) { opacity: .45; }
 .lt-row.lt-own span::before { content: "● "; color: var(--accent); }
 .lens-tuner.min .lt-sec { display: none; }
+
+/* flat at rest: once settled the lens loses its shine, colour edges, bend and shadow */
+.lens.flat:not(.moving)::after {
+  background: none;
+  border-color: rgb(255 255 255 / calc(var(--lens-edge) * .7));
+  box-shadow: none;
+}
+.lens.flat:not(.moving) .lens-rim { opacity: 0; }
+.lens-bend .lens.flat:not(.moving) .lens-glass { -webkit-mask: none; mask: none; }
+/* menu links: letter-spacing leaves a gap after the last letter; balance it so the
+   lens centres on the word */
+.lens-on .nav nav a { padding-left: .12em; }

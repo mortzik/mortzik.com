@@ -377,12 +377,13 @@
     edge: .35,         // brightness of the outline
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
+    flatRest: 1,       // 1 = at rest the lens goes flat: no shine, colour, bend or shadow
     // glass containers ("pads") behind the releases and the streaming logos
     relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 20, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
     logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
@@ -499,7 +500,9 @@
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
       const w = Math.round(r.width + padX * 2), h = Math.round(r.height + padY * 2);
       const x = r.left - cr.left + container.scrollLeft - padX;
-      const y = r.top - cr.top + container.scrollTop - padY;
+      // bars (the menu) centre the lens on the bar itself, not on the link's text box
+      const y = opts.centerY ? (container.clientHeight - (r.height + padY * 2)) / 2
+                             : r.top - cr.top + container.scrollTop - padY;
       const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
       const key = `${w}x${h}x${rad}`;
       if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), Math.min(opts.maxBand ?? 999, cfg.rim), cfg) + "px"; rim.style.padding = band; glass.style.padding = band; }
@@ -549,7 +552,7 @@
   }
   function apply() {
     lensVars(root, cfg);
-    lenses.forEach(l => { const c = eff(l.name); lensVars(l.lens, c); l.lens.classList.toggle("restbend", !!c.restBend); });
+    lenses.forEach(l => { const c = eff(l.name); lensVars(l.lens, c); l.lens.classList.toggle("restbend", !!c.restBend); l.lens.classList.toggle("flat", !!c.flatRest); });
     const pads = [[document.getElementById("release-list"), "rel"], [document.querySelector("#listen .platforms"), "logo"]];
     pads.forEach(([el, k]) => {
       if (!el) return;
@@ -568,7 +571,7 @@
     mapCache.clear();
     lenses.forEach(l => l.refresh());
   }
-  attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
+  attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true });
   attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
   attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
   attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
@@ -619,6 +622,7 @@
         ["edge", "Outline", 0, 1, .05, ""],
         ["highlight", "Top shine", 0, .8, .02, ""],
         ["shadow", "Shadow", 0, 1, .05, ""],
+        ["flatRest", "Flat at rest (no glow)", 0, 1, 1, ""],
       ]],
       ["Releases pad", [
         ["relWidth", "Width", 40, 100, 1, "%"],
