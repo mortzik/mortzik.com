@@ -492,13 +492,14 @@
   function attach(name, container, itemSel, opts = {}) {
     if (!container) return;
     const basePadX = opts.padX ?? opts.pad ?? 0, basePadY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
-    if (getComputedStyle(container).position === "static") container.style.position = "relative";
+    const host = opts.host || container;   // where the lens lives (outside a scrolling list)
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
     // two sibling layers: crisp glass across the middle, and a rim ring that bends
     const lens = document.createElement("div");
     lens.className = "lens";
     lens.setAttribute("aria-hidden", "true");
     lens.innerHTML = '<span class="lens-glass"></span><span class="lens-rim"></span>';
-    container.append(lens);
+    host.append(lens);
     const rim = lens.querySelector(".lens-rim"), glass = lens.querySelector(".lens-glass");
     const filter = canBend ? makeFilter() : null;
     if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter =
@@ -508,17 +509,18 @@
     function moveTo(item, quiet) {
       const cfg = eff(name);
       const padX = basePadX + cfg.padX, padY = basePadY + cfg.padY;
-      const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
+      const cr = host.getBoundingClientRect(), r = item.getBoundingClientRect();
+      const offY = host === container ? container.scrollTop : -host.clientTop;
       // bars (the menu) make the lens as tall as the bar plus "extra height" above and
       // below, so its rim sits over the bar's edges and the word stays untouched
       // lists that fill their panel (releases) make the lens as wide as the panel plus
       // "extra width" on each side, so it reaches over the panel's edges
-      const w = opts.barWidth ? Math.round(container.offsetWidth + cfg.padX * 2) : Math.round(r.width + padX * 2);
+      const w = opts.barWidth ? Math.round(host.offsetWidth + cfg.padX * 2) : Math.round(r.width + padX * 2);
       const h = opts.barHeight ? Math.round(container.clientHeight + cfg.padY * 2) : Math.round(r.height + padY * 2);
-      const x = opts.barWidth ? -container.clientLeft - cfg.padX : r.left - cr.left + container.scrollLeft - padX;
+      const x = opts.barWidth ? -host.clientLeft - cfg.padX : r.left - cr.left + container.scrollLeft - padX;
       // bars (the menu) centre the lens on the bar itself, not on the link's text box
       const y = opts.centerY ? (container.clientHeight - h) / 2
-                             : r.top - cr.top + container.scrollTop - padY;
+                             : r.top - cr.top + offY - padY;
       const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
       const key = `${w}x${h}x${rad}`;
       if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), Math.min(opts.maxBand ?? 999, cfg.rim), cfg) + "px"; rim.style.padding = band; glass.style.padding = band; }
@@ -592,7 +594,7 @@
   attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true, barHeight: true });
   attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
   attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18, barWidth: true });
-  attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
+  attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9, barWidth: true, host: document.querySelector(".video-side") });
   attach("soundcloud", document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   attach("logos", document.querySelector("#listen .platforms"), "li", { padX: 6, padY: 4, radius: 26 });
   attach("contact", document.querySelector(".contact-links"), "li", { padX: 20, padY: 4, radius: 26 });

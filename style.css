@@ -823,4 +823,4 @@ footer {
 .lens-on .nav nav a { padding-left: .12em; }
 
 /* the releases lens may overhang its glass panel, like the menu lens */
-.lens-on .glass .releases { overflow: visible; }
+.lens-on .glass .releases, .lens-on .glass .video-side { overflow: visible; }
