@@ -377,8 +377,8 @@
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
     // glass containers ("pads") behind the releases and the streaming logos
-    relWidth: 100, relRow: 16, relRadius: 30, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
-    logoWidth: 100, logoSize: 40, logoRow: 23, logoRadius: 30, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
+    relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 16, relRadius: 30, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
+    logoWidth: 100, logoExX: 0, logoExY: 0, logoSwX: 0, logoSwY: 0, logoSize: 40, logoRow: 23, logoRadius: 30, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   let cfg = { ...DEFAULTS };
   if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
@@ -539,6 +539,8 @@
       const sv = (n, val) => el.style.setProperty(n, val);
       sv("--pad-radius", cfg[k + "Radius"] + "px");
       sv("--pad-w", cfg[k + "Width"] + "%");
+      sv("--pad-ex", cfg[k + "ExX"] + "px"); sv("--pad-ey", cfg[k + "ExY"] + "px");
+      sv("--pad-sx", cfg[k + "SwX"] + "px"); sv("--pad-sy", cfg[k + "SwY"] + "px");
       if (k === "rel") sv("--row-py", cfg.relRow + "px");
       if (k === "logo") { sv("--logo-size", cfg.logoSize + "px"); sv("--logo-py", cfg.logoRow + "px"); }
       sv("--pad-px", cfg[k + "PadX"] + "px"); sv("--pad-py", cfg[k + "PadY"] + "px");
@@ -602,6 +604,10 @@
       ]],
       ["Releases pad", [
         ["relWidth", "Width", 40, 100, 1, "%"],
+        ["relExX", "Extra width", -40, 40, 1, "px"],
+        ["relExY", "Extra height", -40, 40, 1, "px"],
+        ["relSwX", "Swell at rest, width", -30, 30, 1, "px"],
+        ["relSwY", "Swell at rest, height", -30, 30, 1, "px"],
         ["relRow", "Row height (space above and below)", 4, 40, 1, "px"],
         ["relRadius", "Corner radius", 0, 60, 1, "px"],
         ["relPadX", "Inner space, sides", 0, 60, 1, "px"],
@@ -613,6 +619,10 @@
       ]],
       ["Streaming logos pad", [
         ["logoWidth", "Width", 40, 100, 1, "%"],
+        ["logoExX", "Extra width", -40, 40, 1, "px"],
+        ["logoExY", "Extra height", -40, 40, 1, "px"],
+        ["logoSwX", "Swell at rest, width", -30, 30, 1, "px"],
+        ["logoSwY", "Swell at rest, height", -30, 30, 1, "px"],
         ["logoSize", "Logo size", 20, 80, 1, "px"],
         ["logoRow", "Height (space above and below logos)", 4, 50, 1, "px"],
         ["logoRadius", "Corner radius", 0, 60, 1, "px"],

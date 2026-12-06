@@ -777,3 +777,21 @@ footer {
 #listen .platforms a { padding-top: calc(var(--logo-py, 23px) + 3px); padding-bottom: calc(var(--logo-py, 23px) - 3px); }
 #listen .pl-icon { width: var(--logo-size, 40px); height: var(--logo-size, 40px); }
 @media (max-width: 760px) { #listen .pl-icon { width: var(--logo-size, 34px); height: var(--logo-size, 34px); } }
+
+/* Pad extra size and swell. The glass box grows (or shrinks) around its content without
+   moving it: padding grows by the same amount the margin pulls back. Swell applies while
+   the pointer rests on the pad. */
+#release-list, #listen .platforms { --pad-sxn: 0px; --pad-syn: 0px; }
+#release-list:hover, #listen .platforms:hover { --pad-sxn: var(--pad-sx, 0px); --pad-syn: var(--pad-sy, 0px); }
+.glass #release-list.releases, .glass #listen .platforms {
+  --pad-gx: calc(var(--pad-ex, 0px) + var(--pad-sxn));
+  --pad-gy: calc(var(--pad-ey, 0px) + var(--pad-syn));
+  width: calc(var(--pad-w, 100%) + 2 * var(--pad-gx));
+  margin-left: calc((100% - var(--pad-w, 100%)) / 2 - var(--pad-gx));
+  margin-right: 0;
+  padding: calc(var(--pad-py) + var(--pad-gy)) calc(var(--pad-px) + var(--pad-gx));
+  margin-bottom: calc(0px - var(--pad-gy));
+  transition: width .45s cubic-bezier(.22, .85, .25, 1.03), margin .45s cubic-bezier(.22, .85, .25, 1.03), padding .45s cubic-bezier(.22, .85, .25, 1.03), border-radius .3s ease;
+}
+.glass #release-list.releases { margin-top: calc(0px - var(--pad-gy)); }
+.glass #listen .platforms { margin-top: calc(32px - var(--pad-gy)); }
