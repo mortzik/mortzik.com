@@ -821,3 +821,6 @@ footer {
 /* menu links: letter-spacing leaves a gap after the last letter; balance it so the
    lens centres on the word */
 .lens-on .nav nav a { padding-left: .12em; }
+
+/* the releases lens may overhang its glass panel, like the menu lens */
+.lens-on .glass .releases { overflow: visible; }

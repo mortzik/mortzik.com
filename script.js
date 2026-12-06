@@ -511,9 +511,11 @@
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
       // bars (the menu) make the lens as tall as the bar plus "extra height" above and
       // below, so its rim sits over the bar's edges and the word stays untouched
-      const w = Math.round(r.width + padX * 2);
+      // lists that fill their panel (releases) make the lens as wide as the panel plus
+      // "extra width" on each side, so it reaches over the panel's edges
+      const w = opts.barWidth ? Math.round(container.offsetWidth + cfg.padX * 2) : Math.round(r.width + padX * 2);
       const h = opts.barHeight ? Math.round(container.clientHeight + cfg.padY * 2) : Math.round(r.height + padY * 2);
-      const x = r.left - cr.left + container.scrollLeft - padX;
+      const x = opts.barWidth ? -container.clientLeft - cfg.padX : r.left - cr.left + container.scrollLeft - padX;
       // bars (the menu) centre the lens on the bar itself, not on the link's text box
       const y = opts.centerY ? (container.clientHeight - h) / 2
                              : r.top - cr.top + container.scrollTop - padY;
@@ -589,7 +591,7 @@
   }
   attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true, barHeight: true });
   attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
-  attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
+  attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18, barWidth: true });
   attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   attach("soundcloud", document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
   attach("logos", document.querySelector("#listen .platforms"), "li", { padX: 6, padY: 4, radius: 26 });
