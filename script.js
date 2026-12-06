@@ -365,6 +365,7 @@
     rim: 4,            // px width of the bending rim (Chrome/Edge)
     magnify: 0,        // px magnification in the middle (Chrome/Edge)
     spread: 7,         // % colour split at the rim (Chrome/Edge)
+    inward: 1,         // 1 = the rim bends inward (edges curve in), 0 = outward
     restBend: 1,       // 1 = keep the bend on at rest (Chrome/Edge)
     fringe: 1,        // colour fringe strength while gliding
     fringeRest: .3,     // colour fringe strength at rest
@@ -381,7 +382,7 @@
     logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
@@ -410,8 +411,11 @@
   // where content is sampled from further out, so it is squeezed in under the edge.
   function makeMap(w, h, r, maxBand, lc) {
     const band = Math.max(4, Math.min(Math.min(w, h) * 0.45, maxBand));
-    const R = Math.min(lc.bend, band * 0.9), M = lc.magnify;
-    const key = [w, h, r, band, R, M].join("x");
+    // inward: sample from inside the lens, so edges curve in. Capped at half the rim
+    // width so the picture never folds over itself.
+    const dir = lc.inward ? -1 : 1;
+    const R = Math.min(lc.bend, band * (lc.inward ? 0.5 : 0.9)), M = lc.magnify;
+    const key = [w, h, r, band, R, M, dir].join("x");
     if (mapCache.has(key)) return mapCache.get(key);
     const S = 2 * (M + R) + 2;
     const c = document.createElement("canvas");
@@ -427,7 +431,7 @@
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
       const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
       const t = Math.pow(Math.max(0, 1 - depth / band), 2);
-      const dx = mx + nx * R * t, dy = my + ny * R * t;
+      const dx = mx + dir * nx * R * t, dy = my + dir * ny * R * t;
       const i = (y * w + x) * 4;
       d[i] = 128 + dx / S * 255;
       d[i + 1] = 128 + dy / S * 255;
@@ -598,6 +602,7 @@
         ["rim", "Rim width", 4, 60, 1, "px"],
         ["magnify", "Magnify middle", 0, 20, 1, "px"],
         ["spread", "Colour split", 0, 30, 1, "%"],
+        ["inward", "Bend inward", 0, 1, 1, ""],
         ["restBend", "Keep bend at rest", 0, 1, 1, ""],
         ["fade", "Fade to rest", 0, 2000, 50, "ms"],
       ]],
