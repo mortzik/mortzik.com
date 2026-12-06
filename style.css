@@ -629,11 +629,10 @@ footer {
   position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
   opacity: 0; scale: 1 1;
   transition:
-    left .42s cubic-bezier(.2, 1.35, .35, 1),
-    top .42s cubic-bezier(.2, 1.35, .35, 1),
-    width .42s cubic-bezier(.2, 1.35, .35, 1),
-    height .42s cubic-bezier(.2, 1.35, .35, 1),
-    scale .5s cubic-bezier(.2, 1.4, .4, 1),
+    left .38s cubic-bezier(.22, .8, .24, 1),
+    top .38s cubic-bezier(.22, .8, .24, 1),
+    width .38s cubic-bezier(.22, .8, .24, 1),
+    height .38s cubic-bezier(.22, .8, .24, 1),
     border-radius .3s ease, opacity .25s ease;
   background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 50%, rgba(255,255,255,.06));
 }
@@ -646,6 +645,7 @@ footer {
 .lens-bend .lens-glass { -webkit-mask: linear-gradient(#000 0 0) content-box; mask: linear-gradient(#000 0 0) content-box; }
 /* the rim ring: only this band is bent, the middle is left sharp */
 .lens-rim {
+  opacity: 0; transition: opacity .5s ease;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -658,11 +658,8 @@ footer {
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.75),
     inset 0 -1px 1px rgba(255,255,255,.18),
-    inset 2px 0 5px -2px rgba(255, 40, 120, .22),
-    inset -2px 0 5px -2px rgba(40, 170, 255, .22),
-    inset 0 -3px 7px -3px rgba(120, 255, 200, .12),
     0 12px 32px rgba(0,0,0,.45);
-  transition: box-shadow .6s ease;
+  transition: box-shadow .5s ease;
 }
 .lens.moving::after {
   box-shadow:
@@ -676,7 +673,7 @@ footer {
 }
 /* holding still: the bubble swells past the item, more in height, like a pressed iOS tab */
 .lens.held { scale: calc(1 + var(--hold-x, .02)) calc(1 + var(--hold-y, .1)); }
-.lens.held::after { border-color: rgba(255,255,255,.45); }
+
 .lens.show { opacity: 1; }
 .lens.no-anim { transition: none; }
 /* the bubble squashes along its travel direction, then springs back */
@@ -722,3 +719,9 @@ footer {
 .lens-on .glass .work:hover, .lens-on .glass .latest:hover, .lens-on .latest:hover { transform: none; }
 .lens-on .shot:hover img { transform: none; }
 .lens-on .works { position: relative; }
+
+/* gliding: the rim bends and the fringe shows; at rest both fade to calm glass */
+.lens.moving .lens-rim { opacity: 1; transition-duration: .12s; }
+.lens-bend .lens:not(.moving) .lens-glass { -webkit-mask: none; mask: none; }
+.lens.held { scale: 1 1; }
+.lens.stretch-x, .lens.stretch-y { animation: none; }
