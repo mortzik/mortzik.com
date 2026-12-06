@@ -377,11 +377,20 @@
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
     // glass containers ("pads") behind the releases and the streaming logos
-    relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 16, relRadius: 30, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
-    logoWidth: 100, logoExX: 0, logoExY: 0, logoSwX: 0, logoSwY: 0, logoSize: 40, logoRow: 23, logoRadius: 30, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
+    relWidth: 100, relExX: 0, relExY: 0, relSwX: 0, relSwY: 0, relRow: 20, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
+    logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
-  let cfg = { ...DEFAULTS };
-  if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
+  // lens settings that can differ per section; the rest are pad settings
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow"];
+  const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
+  // per-section overrides of the shared lens settings
+  const SECTION_DEFAULTS = {
+    logos: { swellX: -15, swellY: -15, padX: -5, padY: 0, rim: 10, fringe: .8 },
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
+  if (tune) { try { const saved = JSON.parse(localStorage.getItem("lensTune") || "{}"); Object.assign(cfg, saved); cfg.sec = saved.sec || clone(SECTION_DEFAULTS); } catch (e) {} }
+  const eff = name => Object.assign({}, cfg, cfg.sec[name] || {});
 
   const ua = navigator.userAgent;
   const canBend = /Chrome\/|Edg\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
@@ -399,9 +408,9 @@
 
   // Displacement map in pixels: optional magnification in the middle, and a rim band
   // where content is sampled from further out, so it is squeezed in under the edge.
-  function makeMap(w, h, r, maxBand) {
+  function makeMap(w, h, r, maxBand, lc) {
     const band = Math.max(4, Math.min(Math.min(w, h) * 0.45, maxBand));
-    const R = Math.min(cfg.bend, band * 0.9), M = cfg.magnify;
+    const R = Math.min(lc.bend, band * 0.9), M = lc.magnify;
     const key = [w, h, r, band, R, M].join("x");
     if (mapCache.has(key)) return mapCache.get(key);
     const S = 2 * (M + R) + 2;
@@ -450,12 +459,12 @@
     svg.append(f);
     return { id, f };
   }
-  function sizeFilter(filter, w, h, r, maxBand) {
+  function sizeFilter(filter, w, h, r, maxBand, c) {
     const im = filter.f.querySelector("feImage");
-    const m = makeMap(w, h, r, maxBand);
+    const m = makeMap(w, h, r, maxBand, c);
     im.setAttribute("href", m.url);
     im.setAttribute("width", w); im.setAttribute("height", h);
-    const k = cfg.spread / 100;
+    const k = c.spread / 100;
     const maps = filter.f.querySelectorAll("feDisplacementMap");
     maps[0].setAttribute("scale", m.S);
     maps[1].setAttribute("scale", m.S * (1 + k / 2));
@@ -464,7 +473,7 @@
   }
 
   const lenses = [];
-  function attach(container, itemSel, opts = {}) {
+  function attach(name, container, itemSel, opts = {}) {
     if (!container) return;
     const basePadX = opts.padX ?? opts.pad ?? 0, basePadY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
@@ -481,6 +490,7 @@
     let current = null, last = null, sizeKey = "", settle = 0;
 
     function moveTo(item, quiet) {
+      const cfg = eff(name);
       const padX = basePadX + cfg.padX, padY = basePadY + cfg.padY;
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
       const w = Math.round(r.width + padX * 2), h = Math.round(r.height + padY * 2);
@@ -488,7 +498,7 @@
       const y = r.top - cr.top + container.scrollTop - padY;
       const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
       const key = `${w}x${h}x${rad}`;
-      if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), opts.maxBand ?? cfg.rim) + "px"; rim.style.padding = band; glass.style.padding = band; }
+      if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), Math.min(opts.maxBand ?? 999, cfg.rim), cfg) + "px"; rim.style.padding = band; glass.style.padding = band; }
       lens.style.width = w + "px"; lens.style.height = h + "px";
       lens.style.left = x + "px"; lens.style.top = y + "px";
       lens.style.borderRadius = rad + "px";
@@ -519,11 +529,11 @@
     });
     container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving", "held"); clearTimeout(settle); current = null; last = null; });
     container.addEventListener("scroll", () => { if (current) moveTo(current, true); }, { passive: true });
-    lenses.push({ refresh: () => { sizeKey = ""; if (current) moveTo(current, true); } });
+    lenses.push({ name, lens, refresh: () => { sizeKey = ""; if (current) moveTo(current, true); } });
   }
 
-  function apply() {
-    const v = (k, val) => root.style.setProperty(k, val);
+  function lensVars(el, cfg) {
+    const v = (k, val) => el.style.setProperty(k, val);
     const b = cfg.bounce;
     v("--lens-glide", cfg.glide + "ms");
     v("--lens-ease", `cubic-bezier(.22, ${(.8 + b * .9).toFixed(2)}, ${(.24 + b * .1).toFixed(2)}, ${(1 + b * .6).toFixed(2)})`);
@@ -532,7 +542,10 @@
     v("--lens-blur", cfg.blur + "px");
     v("--lens-tint", cfg.tint); v("--lens-edge", cfg.edge); v("--lens-hi", cfg.highlight); v("--lens-shadow", cfg.shadow);
     v("--lens-fringe", cfg.fringe); v("--lens-fringe-rest", cfg.fringeRest);
-    root.classList.toggle("lens-restbend", !!cfg.restBend);
+  }
+  function apply() {
+    lensVars(root, cfg);
+    lenses.forEach(l => { const c = eff(l.name); lensVars(l.lens, c); l.lens.classList.toggle("restbend", !!c.restBend); });
     const pads = [[document.getElementById("release-list"), "rel"], [document.querySelector("#listen .platforms"), "logo"]];
     pads.forEach(([el, k]) => {
       if (!el) return;
@@ -551,16 +564,16 @@
     mapCache.clear();
     lenses.forEach(l => l.refresh());
   }
+  attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
+  attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
+  attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
+  attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
+  attach("soundcloud", document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
+  attach("logos", document.querySelector("#listen .platforms"), "li", { padX: 6, padY: 4, radius: 26 });
+  attach("contact", document.querySelector(".contact-links"), "li", { padX: 20, padY: 4, radius: 26 });
+  attach("works", document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
+  document.querySelectorAll(".gallery").forEach(g => attach("gallery", g, ".shot", { pad: 4, radius: 20 }));
   apply();
-
-  attach(document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
-  attach(document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
-  attach(document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
-  attach(document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
-  attach(document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
-  document.querySelectorAll(".platforms").forEach(ul => attach(ul, "li", { padX: ul.classList.contains("contact-links") ? 20 : 6, padY: 4, radius: 26 }));
-  attach(document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
-  document.querySelectorAll(".gallery").forEach(g => attach(g, ".shot", { pad: 4, radius: 20 }));
 
   if (tune) buildPanel();
 
@@ -638,51 +651,101 @@
     const panel = document.createElement("aside");
     panel.className = "lens-tuner";
     panel.setAttribute("aria-label", "Lens settings");
-    panel.innerHTML = `<div class="lt-head"><strong>Lens settings</strong><button type="button" data-act="min" aria-label="Collapse">–</button></div>
+    panel.innerHTML = `<div class="lt-head"><strong>Lens settings</strong>
+        <span class="lt-hist"><button type="button" data-act="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button><button type="button" data-act="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">↷</button></span>
+        <button type="button" data-act="min" aria-label="Collapse">–</button></div>
+      <div class="lt-sec"><label for="lt-section">Lens for</label><select id="lt-section"><option value="all">All sections</option>${Object.entries(SECTIONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <button type="button" data-act="clear" hidden>Use shared values</button></div>
       <div class="lt-body"></div>
       <div class="lt-foot"><button type="button" data-act="copy">Copy settings</button><button type="button" data-act="reset">Reset</button></div>
       <textarea class="lt-out" readonly hidden></textarea>`;
-    const body = panel.querySelector(".lt-body");
-    const fmt = (v, step, unit) => (step < 1 ? (+v).toFixed(step < .05 ? 2 : 2).replace(/0$/, "") : Math.round(v)) + unit;
+    const body = panel.querySelector(".lt-body"), select = panel.querySelector("#lt-section"), clearBtn = panel.querySelector('[data-act="clear"]');
+    const fmt = (v, step, unit) => (step < 1 ? (+v).toFixed(2).replace(/0$/, "") : Math.round(v)) + unit;
+    let sec = "all";
+    const isLens = k => LENS_KEYS.includes(k);
+    const valueOf = k => (isLens(k) && sec !== "all" ? eff(sec)[k] : cfg[k]);
+    function write(k, v) {
+      if (isLens(k) && sec !== "all") { (cfg.sec[sec] = cfg.sec[sec] || {})[k] = v; } else cfg[k] = v;
+    }
+
+    // undo / redo: one step per slider drag or click
+    const undo = [], redo = [];
+    let dragging = false;
+    const snap = () => clone(cfg);
+    function remember() { undo.push(snap()); if (undo.length > 200) undo.shift(); redo.length = 0; updateHist(); }
+    function restore(state) { cfg = state; refresh(); save(); }
+    function updateHist() {
+      panel.querySelector('[data-act="undo"]').disabled = !undo.length;
+      panel.querySelector('[data-act="redo"]').disabled = !redo.length;
+    }
+
     const inputs = {};
     GROUPS.forEach(([title, rows]) => {
       const fs = document.createElement("fieldset");
       fs.innerHTML = `<legend>${title}</legend>`;
+      if (isLens(rows[0][0])) fs.classList.add("lt-lens");
       rows.forEach(([k, label, min, max, step, unit]) => {
         const id = "lt-" + k;
         const row = document.createElement("label");
         row.className = "lt-row";
         row.htmlFor = id;
         if (min === 0 && max === 1 && step === 1) {
-          row.innerHTML = `<span>${label}</span><input id="${id}" type="checkbox"${cfg[k] ? " checked" : ""}>`;
+          row.innerHTML = `<span>${label}</span><input id="${id}" type="checkbox">`;
           const inp = row.querySelector("input");
-          inp.addEventListener("change", () => { cfg[k] = inp.checked ? 1 : 0; save(); });
-          inputs[k] = { set: v => { inp.checked = !!v; } };
+          inp.addEventListener("change", () => { remember(); write(k, inp.checked ? 1 : 0); save(); refresh(); });
+          inputs[k] = { row, set: v => { inp.checked = !!v; } };
         } else {
-          row.innerHTML = `<span>${label}</span><output></output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${cfg[k]}">`;
+          row.innerHTML = `<span>${label}</span><output></output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}">`;
           const inp = row.querySelector("input"), out = row.querySelector("output");
           const show = () => { out.textContent = fmt(inp.value, step, unit); };
-          show();
-          inp.addEventListener("input", () => { cfg[k] = +inp.value; show(); save(); });
-          inputs[k] = { set: v => { inp.value = v; show(); } };
+          inp.addEventListener("input", () => { if (!dragging) { remember(); dragging = true; } write(k, +inp.value); show(); save(); markOverrides(); });
+          inp.addEventListener("change", () => { dragging = false; });
+          inputs[k] = { row, set: v => { inp.value = v; show(); } };
         }
         fs.append(row);
       });
       body.append(fs);
     });
+    function markOverrides() {
+      const o = sec !== "all" ? cfg.sec[sec] || {} : {};
+      Object.entries(inputs).forEach(([k, r]) => r.row.classList.toggle("lt-own", k in o));
+      clearBtn.hidden = sec === "all" || !Object.keys(o).length;
+    }
+    function refresh() { Object.keys(inputs).forEach(k => inputs[k].set(valueOf(k))); markOverrides(); updateHist(); }
+    select.addEventListener("change", () => { sec = select.value; panel.classList.toggle("lt-one", sec !== "all"); refresh(); });
+    refresh();
+
     function save() { try { localStorage.setItem("lensTune", JSON.stringify(cfg)); } catch (e) {} apply(); }
-    const changed = () => { const o = {}; Object.keys(DEFAULTS).forEach(k => { if (cfg[k] !== DEFAULTS[k]) o[k] = cfg[k]; }); return o; };
+    const changed = () => {
+      const o = {};
+      Object.keys(DEFAULTS).forEach(k => { if (cfg[k] !== DEFAULTS[k]) o[k] = cfg[k]; });
+      const secs = {};
+      Object.entries(cfg.sec).forEach(([n, v]) => { if (Object.keys(v).length && JSON.stringify(v) !== JSON.stringify(SECTION_DEFAULTS[n] || {})) secs[n] = v; });
+      Object.keys(SECTION_DEFAULTS).forEach(n => { if (!cfg.sec[n] || !Object.keys(cfg.sec[n]).length) secs[n] = {}; });
+      if (Object.keys(secs).length) o.sections = secs;
+      return o;
+    };
     panel.addEventListener("click", e => {
-      const act = e.target.closest("button")?.dataset.act;
-      if (act === "min") { panel.classList.toggle("min"); e.target.textContent = panel.classList.contains("min") ? "+" : "–"; }
-      if (act === "reset") { cfg = { ...DEFAULTS }; Object.keys(inputs).forEach(k => inputs[k].set(cfg[k])); save(); }
+      const btn = e.target.closest("button"); if (!btn) return;
+      const act = btn.dataset.act;
+      if (act === "min") { panel.classList.toggle("min"); btn.textContent = panel.classList.contains("min") ? "+" : "–"; }
+      if (act === "undo" && undo.length) { redo.push(snap()); restore(undo.pop()); }
+      if (act === "redo" && redo.length) { undo.push(snap()); restore(redo.pop()); }
+      if (act === "clear") { remember(); delete cfg.sec[sec]; save(); refresh(); }
+      if (act === "reset") { remember(); cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) }; save(); refresh(); }
       if (act === "copy") {
         const text = "lens " + JSON.stringify(changed());
-        const out = panel.querySelector(".lt-out"), btn = e.target;
+        const out = panel.querySelector(".lt-out");
         const done = msg => { btn.textContent = msg; setTimeout(() => { btn.textContent = "Copy settings"; }, 1800); };
         const fallback = () => { out.hidden = false; out.value = text; out.select(); done("Select and copy below"); };
         if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done("Copied"), fallback); else fallback();
       }
+    });
+    document.addEventListener("keydown", e => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !panel.contains(document.activeElement)) return;
+      e.preventDefault();
+      panel.querySelector(`[data-act="${e.shiftKey ? "redo" : "undo"}"]`).click();
     });
     document.body.append(panel);
   }
