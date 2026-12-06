@@ -770,3 +770,10 @@ footer {
 #release-list { --pad-radius: 24px; --pad-px: 22px; --pad-py: 6px; --pad-tint: .16; --pad-edge: .28; --pad-shine: .45; --pad-shadow: .35; }
 #listen .platforms { --pad-radius: 36px; --pad-px: 10px; --pad-py: 8px; --pad-gap: 0px; --pad-tint: .16; --pad-edge: .28; --pad-shine: .45; --pad-shadow: .35; gap: var(--pad-gap); }
 @media (max-width: 760px) { #listen .platforms { --pad-radius: 28px; } }
+
+/* pad size: width as a share of the column (centred), row height and logo size */
+.glass #release-list.releases, .glass #listen .platforms { width: var(--pad-w, 100%); margin-left: auto; margin-right: auto; }
+#release-list li { padding-top: var(--row-py, 16px); padding-bottom: var(--row-py, 16px); }
+#listen .platforms a { padding-top: calc(var(--logo-py, 23px) + 3px); padding-bottom: calc(var(--logo-py, 23px) - 3px); }
+#listen .pl-icon { width: var(--logo-size, 40px); height: var(--logo-size, 40px); }
+@media (max-width: 760px) { #listen .pl-icon { width: var(--logo-size, 34px); height: var(--logo-size, 34px); } }

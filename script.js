@@ -377,8 +377,8 @@
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
     // glass containers ("pads") behind the releases and the streaming logos
-    relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
-    logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
+    relWidth: 100, relRow: 16, relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
+    logoWidth: 100, logoSize: 40, logoRow: 23, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   let cfg = { ...DEFAULTS };
   if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
@@ -538,6 +538,9 @@
       if (!el) return;
       const sv = (n, val) => el.style.setProperty(n, val);
       sv("--pad-radius", cfg[k + "Radius"] + "px");
+      sv("--pad-w", cfg[k + "Width"] + "%");
+      if (k === "rel") sv("--row-py", cfg.relRow + "px");
+      if (k === "logo") { sv("--logo-size", cfg.logoSize + "px"); sv("--logo-py", cfg.logoRow + "px"); }
       sv("--pad-px", cfg[k + "PadX"] + "px"); sv("--pad-py", cfg[k + "PadY"] + "px");
       sv("--pad-tint", cfg[k + "Tint"]); sv("--pad-edge", cfg[k + "Edge"]);
       sv("--pad-shine", cfg[k + "Shine"]); sv("--pad-shadow", cfg[k + "Shadow"]);
@@ -598,6 +601,8 @@
         ["shadow", "Shadow", 0, 1, .05, ""],
       ]],
       ["Releases pad", [
+        ["relWidth", "Width", 40, 100, 1, "%"],
+        ["relRow", "Row height (space above and below)", 4, 40, 1, "px"],
         ["relRadius", "Corner radius", 0, 60, 1, "px"],
         ["relPadX", "Inner space, sides", 0, 60, 1, "px"],
         ["relPadY", "Inner space, top / bottom", 0, 40, 1, "px"],
@@ -607,6 +612,9 @@
         ["relShadow", "Shadow", 0, 1, .05, ""],
       ]],
       ["Streaming logos pad", [
+        ["logoWidth", "Width", 40, 100, 1, "%"],
+        ["logoSize", "Logo size", 20, 80, 1, "px"],
+        ["logoRow", "Height (space above and below logos)", 4, 50, 1, "px"],
         ["logoRadius", "Corner radius", 0, 60, 1, "px"],
         ["logoPadX", "Inner space, sides", 0, 60, 1, "px"],
         ["logoPadY", "Inner space, top / bottom", 0, 40, 1, "px"],
