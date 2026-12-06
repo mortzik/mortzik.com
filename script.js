@@ -368,9 +368,9 @@
     const key = `${w}x${h}x${r}`;
     if (mapCache.has(key)) return mapCache.get(key);
     const m0 = Math.min(w, h);
-    const M = Math.min(m0 * 0.08, 8);           // max interior magnify shift, px
-    const band = Math.max(6, Math.min(m0 * 0.32, 22)); // width of the bending rim
-    const R = Math.min(band * 0.42, 9);         // rim bend, kept below band/2 so the image never folds
+    const band = Math.max(8, Math.min(m0 * 0.38, 26)); // width of the rim where content is squeezed
+    const R = Math.min(band * 0.55, 12);        // how far beyond the lens the rim reaches, px
+    const M = 0;                                 // no magnification in the middle
     const S = 2 * (M + R) + 2;                  // feDisplacementMap scale
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
@@ -386,9 +386,9 @@
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
       // interior: magnify (sample closer to the centre)
       const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
-      // rim: bend inward, strongest right at the edge
+      // rim: sample outward, so content near the edge is squeezed in rather than warped
       const t = Math.pow(Math.max(0, 1 - depth / band), 2);
-      const dx = mx - nx * R * t, dy = my - ny * R * t;
+      const dx = mx + nx * R * t, dy = my + ny * R * t;
       const i = (y * w + x) * 4;
       d[i] = 128 + dx / S * 255;
       d[i + 1] = 128 + dy / S * 255;
@@ -442,8 +442,10 @@
     lens.style.borderRadius = radius + "px";
     container.append(lens);
     const filter = canBend ? makeFilter() : null;
-    if (filter) lens.style.backdropFilter = lens.style.webkitBackdropFilter = `url(#${filter.id}) saturate(140%) brightness(1.12)`;
-    let current = null, lastX = null, sizeKey = "";
+    const CRISP = "saturate(140%) brightness(1.12)";
+    const bend = on => { if (filter) lens.style.backdropFilter = lens.style.webkitBackdropFilter = on ? `url(#${filter.id}) ${CRISP}` : CRISP; };
+    bend(false);
+    let current = null, lastX = null, sizeKey = "", settle = 0;
 
     function moveTo(item) {
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
@@ -463,6 +465,9 @@
         lens.classList.add(horizontal ? "stretch-x" : "stretch-y");
       }
       lastX = x; lens.dataset.y = y;
+      // the bend shows while the lens glides; at rest it is sharp, clean glass
+      if (filter && !reduced) { bend(true); lens.classList.add("moving"); clearTimeout(settle);
+        settle = setTimeout(() => { bend(false); lens.classList.remove("moving"); }, 480); }
       if (!lens.classList.contains("show")) {
         lens.classList.add("no-anim"); void lens.offsetWidth;
         lens.classList.remove("no-anim"); lens.classList.add("show");
@@ -473,7 +478,7 @@
       const item = e.target.closest(itemSel);
       if (item && container.contains(item) && item !== current) moveTo(item);
     });
-    container.addEventListener("pointerleave", () => { lens.classList.remove("show"); current = null; lastX = null; });
+    container.addEventListener("pointerleave", () => { lens.classList.remove("show", "moving"); clearTimeout(settle); bend(false); current = null; lastX = null; });
     container.addEventListener("scroll", () => { if (current) moveTo(current); }, { passive: true });
   }
 
