@@ -621,3 +621,56 @@ footer {
   .glass .menu-toggle:hover, .glass .latest:hover, .glass .to-top:hover, .glass .work:hover, .glass .more-releases:hover, .glass .platforms a:hover { transform: none; }
 }
 .glass .releases:not(.expanded) li:nth-child(8) { border-bottom: 0; }
+
+/* ---------- Liquid lens (test mode, see script.js) ---------- */
+.lens {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  opacity: 0;
+  transition:
+    left .42s cubic-bezier(.2, 1.35, .35, 1),
+    top .42s cubic-bezier(.2, 1.35, .35, 1),
+    width .42s cubic-bezier(.2, 1.35, .35, 1),
+    height .42s cubic-bezier(.2, 1.35, .35, 1),
+    border-radius .3s ease, opacity .25s ease;
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 50%, rgba(255,255,255,.06));
+  -webkit-backdrop-filter: saturate(160%) brightness(1.18) contrast(1.05);
+  backdrop-filter: saturate(160%) brightness(1.18) contrast(1.05);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 1px rgba(255,255,255,.18),
+    inset 3px 0 6px -2px rgba(255, 40, 120, .45),
+    inset -3px 0 6px -2px rgba(40, 170, 255, .45),
+    inset 0 -4px 8px -3px rgba(120, 255, 200, .25),
+    0 12px 32px rgba(0,0,0,.45);
+}
+.lens.show { opacity: 1; }
+.lens.no-anim { transition: none; }
+/* the bubble squashes along its travel direction, then springs back */
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 60% at 30% 0%, rgba(255,255,255,.28), rgba(255,255,255,0) 60%); }
+.lens.stretch-x { animation: lens-sx .45s ease-out; }
+.lens.stretch-y { animation: lens-sy .45s ease-out; }
+@keyframes lens-sx { 0% { scale: 1 1; } 30% { scale: 1.12 .9; } 65% { scale: .97 1.03; } 100% { scale: 1 1; } }
+@keyframes lens-sy { 0% { scale: 1 1; } 30% { scale: .94 1.12; } 65% { scale: 1.02 .97; } 100% { scale: 1 1; } }
+/* while the lens is on, the older hover backgrounds step aside */
+.lens-on .releases li:hover, .lens-on .video-list button:hover, .lens-on .sc-list button:hover { background: none; padding-left: 0; }
+.lens-on.glass .platforms a:hover, .lens-on .platforms a:hover { background: none; border-color: transparent; box-shadow: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lens-on .glass .nav nav a:hover, .lens-on .nav nav a:hover { color: var(--fg); }
+.lens-on .nav nav { position: relative; }
+@media (prefers-reduced-motion: reduce) { .lens { transition: opacity .2s; } .lens.stretch-x, .lens.stretch-y { animation: none; } }
+
+/* A glass panel that holds a lens must not frost its own backdrop: Chrome would
+   treat it as the lens's backdrop root and draw the rows twice. These panels sit
+   over black, so they keep their rim and tint; the menu keeps its frost on a layer. */
+.lens-on .glass .releases, .lens-on .glass .video-side, .lens-on .glass .sc, .lens-on .glass .nav nav {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+@media (min-width: 761px) {
+  .lens-on .glass .nav nav { z-index: 0; isolation: auto; }
+  .lens-on .glass .nav nav::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
+    -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
+  }
+}

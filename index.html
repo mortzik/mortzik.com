@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css?v={{ site.time | date: '%s' }}">
 </head>
-<body{% if s.glass_style != false %} class="glass"{% endif %}>
+<body{% if s.glass_style != false %} class="glass"{% endif %}{% if s.lens_effect %} data-lens="on"{% endif %}>
   {%- include brand-icons.html %}
 
   <header class="nav">

@@ -82,6 +82,7 @@ content:
       - { name: tagline, label: Tagline, type: string }
       - { name: bio, label: Bio, type: text, description: "Leave an empty line between paragraphs." }
       - { name: portrait, label: Portrait photo, type: image, description: "Shown next to the bio. Leave empty to show the logo." }
+      - { name: lens_effect, label: Liquid lens on hover, type: boolean, description: "A glass lens glides over menus, lists and logos. Bends the text underneath in Chrome and Edge; frost only in Safari. Test it first at mortzik.com/?lens=1" }
       - { name: glass_style, label: Glass style, type: boolean, description: "Frosted glass on the menu, latest release box, bio panel and buttons. Untick for the flat, square look." }
       - { name: about_image, label: About photo (full width), type: image, description: "Large photo behind the bio. When set, it replaces the portrait layout." }
       - name: about_text_side

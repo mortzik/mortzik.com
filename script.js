@@ -328,3 +328,158 @@
     if (!open) list.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 })();
+
+// Liquid lens (test mode: add ?lens=1 to the address, or set lens_effect in the panel).
+// A glass bubble glides to whichever row or logo the pointer is over. In Chrome and
+// Edge it magnifies and bends what is underneath with an SVG displacement filter and
+// a colour fringe; Safari and Firefox cannot filter the backdrop that way, so there it
+// keeps the frost, rim and fringe without the bend.
+(() => {
+  const root = document.documentElement;
+  const qs = new URLSearchParams(location.search).get("lens");
+  let on = document.body.dataset.lens === "on";
+  try {
+    if (qs === "1") sessionStorage.setItem("lens", "1");
+    if (qs === "0") sessionStorage.removeItem("lens");
+    if (sessionStorage.getItem("lens") === "1") on = true;
+  } catch (e) { if (qs === "1") on = true; }
+  if (qs === "0") on = false;
+  if (!on || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  root.classList.add("lens-on");
+
+  const ua = navigator.userAgent;
+  const canBend = /Chrome\/|Edg\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  if (canBend) root.classList.add("lens-bend");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("width", "0"); svg.setAttribute("height", "0");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.position = "absolute";
+  document.body.append(svg);
+  let filterCount = 0;
+  const mapCache = new Map();
+
+  // Displacement map, in pixels: a gentle magnification across the middle and a
+  // stronger inward bend in a narrow band at the rounded rim (like a glass bead).
+  // Returns the map and the filter scale that encodes those pixel shifts.
+  function makeMap(w, h, r) {
+    const key = `${w}x${h}x${r}`;
+    if (mapCache.has(key)) return mapCache.get(key);
+    const m0 = Math.min(w, h);
+    const M = Math.min(m0 * 0.08, 8);           // max interior magnify shift, px
+    const band = Math.max(6, Math.min(m0 * 0.32, 22)); // width of the bending rim
+    const R = Math.min(band * 0.42, 9);         // rim bend, kept below band/2 so the image never folds
+    const S = 2 * (M + R) + 2;                  // feDisplacementMap scale
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const g = c.getContext("2d"), img = g.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - w / 2, py = y + .5 - h / 2;
+      const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+      const sd = Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
+      const depth = Math.max(0, -sd);
+      // outward normal of the rounded rectangle at this point
+      let nx, ny;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
+      else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+      // interior: magnify (sample closer to the centre)
+      const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
+      // rim: bend inward, strongest right at the edge
+      const t = Math.pow(Math.max(0, 1 - depth / band), 2);
+      const dx = mx - nx * R * t, dy = my - ny * R * t;
+      const i = (y * w + x) * 4;
+      d[i] = 128 + dx / S * 255;
+      d[i + 1] = 128 + dy / S * 255;
+      d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const out = { url: c.toDataURL(), S };
+    mapCache.set(key, out);
+    return out;
+  }
+
+  function makeFilter() {
+    const id = "lens-filter-" + (++filterCount);
+    const f = document.createElementNS(NS, "filter");
+    f.setAttribute("id", id);
+    f.setAttribute("x", "0"); f.setAttribute("y", "0");
+    f.setAttribute("width", "100%"); f.setAttribute("height", "100%");
+    f.setAttribute("color-interpolation-filters", "sRGB");
+    f.innerHTML = `
+      <feImage result="map" x="0" y="0" preserveAspectRatio="none"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dR"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dG"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dB"/>
+      <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+      <feBlend in="r" in2="g" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="b" mode="screen"/>`;
+    svg.append(f);
+    return { id, f };
+  }
+  function sizeFilter(filter, w, h, r) {
+    const im = filter.f.querySelector("feImage");
+    const m = makeMap(w, h, r);
+    im.setAttribute("href", m.url);
+    im.setAttribute("width", w); im.setAttribute("height", h);
+    const maps = filter.f.querySelectorAll("feDisplacementMap");
+    maps[0].setAttribute("scale", m.S * 1.00);  // red
+    maps[1].setAttribute("scale", m.S * 1.035); // green
+    maps[2].setAttribute("scale", m.S * 1.07);  // blue: the spread shows as a fringe at the rim
+  }
+
+  // A lens for one list: it glides between the items inside the container.
+  function attach(container, itemSel, opts = {}) {
+    if (!container) return;
+    const padX = opts.padX ?? opts.pad ?? 0, padY = opts.padY ?? opts.pad ?? 0, radius = opts.radius || 999;
+    if (getComputedStyle(container).position === "static") container.style.position = "relative";
+    const lens = document.createElement("div");
+    lens.className = "lens";
+    lens.setAttribute("aria-hidden", "true");
+    lens.style.borderRadius = radius + "px";
+    container.append(lens);
+    const filter = canBend ? makeFilter() : null;
+    if (filter) lens.style.backdropFilter = lens.style.webkitBackdropFilter = `url(#${filter.id}) saturate(140%) brightness(1.12)`;
+    let current = null, lastX = null, sizeKey = "";
+
+    function moveTo(item) {
+      const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
+      const w = Math.round(r.width + padX * 2), h = Math.round(r.height + padY * 2);
+      const x = r.left - cr.left + container.scrollLeft - padX;
+      const y = r.top - cr.top + container.scrollTop - padY;
+      const rad = Math.min(radius, h / 2, w / 2);
+      if (filter && `${w}x${h}` !== sizeKey) { sizeKey = `${w}x${h}`; sizeFilter(filter, w, h, Math.round(rad)); }
+      lens.style.width = w + "px"; lens.style.height = h + "px";
+      lens.style.left = x + "px"; lens.style.top = y + "px";
+      lens.style.borderRadius = rad + "px";
+      // stretch along the direction of travel, then settle
+      if (!reduced && lastX !== null && current !== item) {
+        const dx = x - lastX, dy = y - parseFloat(lens.dataset.y || y);
+        const horizontal = Math.abs(dx) > Math.abs(dy);
+        lens.classList.remove("stretch-x", "stretch-y"); void lens.offsetWidth;
+        lens.classList.add(horizontal ? "stretch-x" : "stretch-y");
+      }
+      lastX = x; lens.dataset.y = y;
+      if (!lens.classList.contains("show")) {
+        lens.classList.add("no-anim"); void lens.offsetWidth;
+        lens.classList.remove("no-anim"); lens.classList.add("show");
+      }
+      current = item;
+    }
+    container.addEventListener("pointerover", e => {
+      const item = e.target.closest(itemSel);
+      if (item && container.contains(item) && item !== current) moveTo(item);
+    });
+    container.addEventListener("pointerleave", () => { lens.classList.remove("show"); current = null; lastX = null; });
+    container.addEventListener("scroll", () => { if (current) moveTo(current); }, { passive: true });
+  }
+
+  attach(document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
+  attach(document.getElementById("release-list"), "li", { padX: 12, padY: -2, radius: 18 });
+  attach(document.querySelector(".video-list"), "li", { pad: -2, radius: 14 });
+  attach(document.querySelector(".sc-list"), "li", { pad: -2, radius: 14 });
+  document.querySelectorAll(".platforms").forEach(ul => attach(ul, "li", { padX: ul.classList.contains("contact-links") ? 20 : 6, padY: 4, radius: 26 }));
+})();
