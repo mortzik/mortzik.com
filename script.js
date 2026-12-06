@@ -365,6 +365,7 @@
     rim: 4,            // px width of the bending rim (Chrome/Edge)
     magnify: 0,        // px magnification in the middle (Chrome/Edge)
     spread: 7,         // % colour split at the rim (Chrome/Edge)
+    meet: 1,           // 1 = bend fades to zero at the very edge so lines meet
     inward: 0,         // 0 = edges shrink what's under them (iOS), 1 = edges stretch it
     restBend: 1,       // 1 = keep the bend on at rest (Chrome/Edge)
     fringe: 1,        // colour fringe strength while gliding
@@ -385,13 +386,13 @@
     logoWidth: 100, logoExX: -30, logoExY: -30, logoSwX: 0, logoSwY: 0, logoSize: 50, logoRow: 25, logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   // lens settings that can differ per section; the rest are pad settings
-  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
+  const LENS_KEYS = ["glide","bounce","settle","fade","squash","swellX","swellY","padX","padY","round","bend","rim","magnify","spread","meet","inward","restBend","fringe","fringeRest","brightness","saturation","contrast","blur","tint","edge","highlight","shadow","flatRest","restEdge","restFill"];
   const SECTIONS = { menu: "Menu", latest: "Latest release", releases: "Releases", video: "Video list", soundcloud: "SoundCloud list", logos: "Streaming logos", contact: "Contact logos", works: "Works", gallery: "Gallery" };
   // per-section overrides of the shared lens settings
   const SECTION_DEFAULTS = {
     logos: { swellX: -15, swellY: -15, padX: -5, padY: 0, rim: 10, fringe: .8 },
     // iOS-style: the lens is taller than the bar and shrinks it at the edges
-    menu: { rim: 24, bend: 14, padY: 8 },
+    menu: { rim: 16, bend: 10, padY: 6 },
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
@@ -419,8 +420,13 @@
     // inward: sample from inside the lens, so edges curve in. Capped at half the rim
     // width so the picture never folds over itself.
     const dir = lc.inward ? -1 : 1;
-    const R = Math.min(lc.bend, band * (lc.inward ? 0.5 : 0.9)), M = lc.magnify;
-    const key = [w, h, r, band, R, M, dir].join("x");
+    // "meet": the bend is zero at the edge, peaks inside the rim and eases back to zero,
+    // so lines crossing the edge stay continuous. Each profile is capped so the picture
+    // never folds over itself.
+    const meet = !!lc.meet;
+    const cap = meet ? band / Math.PI * 0.95 : band * (lc.inward ? 0.5 : 0.9);
+    const R = Math.min(lc.bend, cap), M = lc.magnify;
+    const key = [w, h, r, band, R, M, dir, meet].join("x");
     if (mapCache.has(key)) return mapCache.get(key);
     const S = 2 * (M + R) + 2;
     const c = document.createElement("canvas");
@@ -435,7 +441,8 @@
       if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
       const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
-      const t = Math.pow(Math.max(0, 1 - depth / band), 2);
+      const u = depth / band;
+      const t = u >= 1 ? 0 : meet ? Math.sin(Math.PI * u) : Math.pow(1 - u, 2);
       const dx = mx + dir * nx * R * t, dy = my + dir * ny * R * t;
       const i = (y * w + x) * 4;
       d[i] = 128 + dx / S * 255;
@@ -502,10 +509,13 @@
       const cfg = eff(name);
       const padX = basePadX + cfg.padX, padY = basePadY + cfg.padY;
       const cr = container.getBoundingClientRect(), r = item.getBoundingClientRect();
-      const w = Math.round(r.width + padX * 2), h = Math.round(r.height + padY * 2);
+      // bars (the menu) make the lens as tall as the bar plus "extra height" above and
+      // below, so its rim sits over the bar's edges and the word stays untouched
+      const w = Math.round(r.width + padX * 2);
+      const h = opts.barHeight ? Math.round(container.clientHeight + cfg.padY * 2) : Math.round(r.height + padY * 2);
       const x = r.left - cr.left + container.scrollLeft - padX;
       // bars (the menu) centre the lens on the bar itself, not on the link's text box
-      const y = opts.centerY ? (container.clientHeight - (r.height + padY * 2)) / 2
+      const y = opts.centerY ? (container.clientHeight - h) / 2
                              : r.top - cr.top + container.scrollTop - padY;
       const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
       const key = `${w}x${h}x${rad}`;
@@ -577,7 +587,7 @@
     mapCache.clear();
     lenses.forEach(l => l.refresh());
   }
-  attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true });
+  attach("menu", document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999, centerY: true, barHeight: true });
   attach("latest", document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
   attach("releases", document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
   attach("video", document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14, maxBand: 9 });
@@ -611,6 +621,7 @@
         ["rim", "Rim width", 4, 60, 1, "px"],
         ["magnify", "Magnify middle", 0, 20, 1, "px"],
         ["spread", "Colour split", 0, 30, 1, "%"],
+        ["meet", "Edges meet (no step at the rim)", 0, 1, 1, ""],
         ["inward", "Stretch edges instead of shrinking", 0, 1, 1, ""],
         ["restBend", "Keep bend at rest", 0, 1, 1, ""],
         ["fade", "Fade to rest", 0, 2000, 50, "ms"],
