@@ -651,9 +651,11 @@ footer {
 /* the rim ring: only this band is bent; it fades out at rest unless "keep bend" is on */
 .lens-rim {
   opacity: 0; transition: opacity var(--lens-fade) ease;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  border: 0 solid transparent; box-sizing: border-box;
+  /* ring = the lens area (padding box) minus the inner part (content box) */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) padding-box;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) padding-box;
 }
 .lens.moving .lens-rim, .lens.restbend .lens-rim { opacity: 1; }
 .lens.moving .lens-rim { transition-duration: .35s; }

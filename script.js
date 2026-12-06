@@ -397,7 +397,7 @@
     menu: { rim: 16, bend: 10, padY: 7, padX: 13 },
     // list panels: the lens overhangs the panel's sides and bends its edges like the menu
     releases: { rim: 16, bend: 10, padX: 6 },
-    video: { rim: 6, bend: 6, padX: 6 },
+    video: { rim: 14, bend: 9, padX: 6 },
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
@@ -417,6 +417,7 @@
   document.body.append(svg);
   let filterCount = 0;
   const mapCache = new Map();
+  const E = 20;   // px of room around the lens so the bend never samples past its layer
 
   // Displacement map in pixels: optional magnification in the middle, and a rim band
   // where content is sampled from further out, so it is squeezed in under the edge.
@@ -431,14 +432,15 @@
     const meet = !!lc.meet;
     const cap = meet ? band / Math.PI * 0.95 : band * (lc.inward ? 0.5 : 0.9);
     const R = Math.min(lc.bend, cap), M = lc.magnify;
-    const key = [w, h, r, band, R, M, dir, meet].join("x");
+    const key = [w, h, r, band, R, M, dir, meet, E].join("x");
     if (mapCache.has(key)) return mapCache.get(key);
     const S = 2 * (M + R) + 2;
     const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const g = c.getContext("2d"), img = g.createImageData(w, h), d = img.data;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const px = x + .5 - w / 2, py = y + .5 - h / 2;
+    const CW = w + 2 * E, CH = h + 2 * E;
+    c.width = CW; c.height = CH;
+    const g = c.getContext("2d"), img = g.createImageData(CW, CH), d = img.data;
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+      const px = x + .5 - CW / 2, py = y + .5 - CH / 2;
       const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
       const sd = Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
       const depth = Math.max(0, -sd);
@@ -447,9 +449,9 @@
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
       const mx = -px / Math.max(w / 2, 1) * M, my = -py / Math.max(h / 2, 1) * M;
       const u = depth / band;
-      const t = u >= 1 ? 0 : meet ? Math.sin(Math.PI * u) : Math.pow(1 - u, 2);
+      const t = sd > 0 || u >= 1 ? 0 : meet ? Math.sin(Math.PI * u) : Math.pow(1 - u, 2);
       const dx = mx + dir * nx * R * t, dy = my + dir * ny * R * t;
-      const i = (y * w + x) * 4;
+      const i = (y * CW + x) * 4;
       d[i] = 128 + dx / S * 255;
       d[i + 1] = 128 + dy / S * 255;
       d[i + 2] = 128; d[i + 3] = 255;
@@ -484,7 +486,7 @@
     const im = filter.f.querySelector("feImage");
     const m = makeMap(w, h, r, maxBand, c);
     im.setAttribute("href", m.url);
-    im.setAttribute("width", w); im.setAttribute("height", h);
+    im.setAttribute("width", w + 2 * E); im.setAttribute("height", h + 2 * E);
     const k = c.spread / 100;
     const maps = filter.f.querySelectorAll("feDisplacementMap");
     maps[0].setAttribute("scale", m.S);
@@ -569,7 +571,14 @@
                              : r.top - cr.top + offY - padY;
       const rad = Math.max(0, Math.min(radius, h / 2, w / 2) * cfg.round / 100);
       const key = `${w}x${h}x${rad}`;
-      if (filter && key !== sizeKey) { sizeKey = key; const band = sizeFilter(filter, w, h, Math.round(rad), Math.min(opts.maxBand ?? 999, cfg.rim), cfg) + "px"; rim.style.padding = band; glass.style.padding = band; }
+      if (filter && key !== sizeKey) {
+        sizeKey = key;
+        const band = sizeFilter(filter, w, h, Math.round(rad), Math.min(opts.maxBand ?? 999, cfg.rim), cfg);
+        // the rim layer reaches E px past the lens (a transparent border); its mask keeps
+        // only the ring between the lens edge and the band
+        rim.style.inset = -E + "px"; rim.style.borderWidth = E + "px";
+        rim.style.borderRadius = (rad + E) + "px"; rim.style.padding = band + "px";
+      }
       lens.style.width = w + "px"; lens.style.height = h + "px";
       lens.style.left = x + "px"; lens.style.top = y + "px";
       lens.style.borderRadius = rad + "px";
