@@ -461,6 +461,9 @@
       if (!reduced && lastX !== null && current !== item) {
         const dx = x - lastX, dy = y - parseFloat(lens.dataset.y || y);
         const horizontal = Math.abs(dx) > Math.abs(dy);
+        // squash by a few pixels whatever the item size, so wide rows don't jump
+        const st = Math.min(.1, 10 / Math.max(1, horizontal ? w : h));
+        lens.style.setProperty("--st", st.toFixed(4));
         lens.classList.remove("stretch-x", "stretch-y"); void lens.offsetWidth;
         lens.classList.add(horizontal ? "stretch-x" : "stretch-y");
       }
@@ -483,8 +486,11 @@
   }
 
   attach(document.querySelector(".nav nav"), "a", { padX: 14, padY: 8, radius: 999 });
-  attach(document.getElementById("release-list"), "li", { padX: 12, padY: -2, radius: 18 });
-  attach(document.querySelector(".video-list"), "li", { pad: -2, radius: 14 });
-  attach(document.querySelector(".sc-list"), "li", { pad: -2, radius: 14 });
+  attach(document.querySelector(".hero-bottom"), ".latest", { pad: 6, radius: 28 });
+  attach(document.getElementById("release-list"), "li", { padX: 12, padY: 2, radius: 18 });
+  attach(document.querySelector(".video-list"), "li", { padX: 0, padY: 0, radius: 14 });
+  attach(document.querySelector(".sc-list"), "li", { padX: 0, padY: 0, radius: 14 });
   document.querySelectorAll(".platforms").forEach(ul => attach(ul, "li", { padX: ul.classList.contains("contact-links") ? 20 : 6, padY: 4, radius: 26 }));
+  attach(document.querySelector(".works"), ".work", { pad: 6, radius: 30 });
+  document.querySelectorAll(".gallery").forEach(g => attach(g, ".shot", { pad: 4, radius: 20 }));
 })();

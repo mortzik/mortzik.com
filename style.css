@@ -522,6 +522,8 @@ footer {
 .glass .about-overlay .about-text,
 .glass .to-top,
 .glass .work,
+.glass #listen .platforms,
+.glass footer,
 .glass .releases,
 .glass .video-frame,
 .glass .video-side,
@@ -657,8 +659,8 @@ footer {
   background: radial-gradient(120% 60% at 30% 0%, rgba(255,255,255,.28), rgba(255,255,255,0) 60%); }
 .lens.stretch-x { animation: lens-sx .45s ease-out; }
 .lens.stretch-y { animation: lens-sy .45s ease-out; }
-@keyframes lens-sx { 0% { scale: 1 1; } 30% { scale: 1.12 .9; } 65% { scale: .97 1.03; } 100% { scale: 1 1; } }
-@keyframes lens-sy { 0% { scale: 1 1; } 30% { scale: .94 1.12; } 65% { scale: 1.02 .97; } 100% { scale: 1 1; } }
+@keyframes lens-sx { 0% { scale: 1 1; } 30% { scale: calc(1 + var(--st, .08)) calc(1 - var(--st, .08) * .8); } 65% { scale: calc(1 - var(--st, .08) * .25) calc(1 + var(--st, .08) * .25); } 100% { scale: 1 1; } }
+@keyframes lens-sy { 0% { scale: 1 1; } 30% { scale: calc(1 - var(--st, .08) * .5) calc(1 + var(--st, .08)); } 65% { scale: calc(1 + var(--st, .08) * .2) calc(1 - var(--st, .08) * .25); } 100% { scale: 1 1; } }
 /* while the lens is on, the older hover backgrounds step aside */
 .lens-on .releases li:hover, .lens-on .video-list button:hover, .lens-on .sc-list button:hover { background: none; padding-left: 0; }
 .lens-on.glass .platforms a:hover, .lens-on .platforms a:hover { background: none; border-color: transparent; box-shadow: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -680,3 +682,19 @@ footer {
     -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.05);
   }
 }
+
+/* Listen logos and the footer sit in glass containers, like the menu */
+.glass #listen .platforms { border-radius: 36px; padding: 8px 10px; margin-top: 32px; }
+.glass footer {
+  max-width: 1120px; margin: 0 auto 24px; padding: 8px 8px 8px 24px;
+  border-radius: 999px; border-top: 1px solid var(--glass-rim);
+}
+@media (max-width: 1168px) { .glass footer { margin-left: clamp(16px, 4vw, 48px); margin-right: clamp(16px, 4vw, 48px); } }
+@media (max-width: 760px) { .glass #listen .platforms { border-radius: 28px; } }
+/* lens upkeep: scrolling lists never scroll sideways (stops scrollbar flicker),
+   lens containers don't frost, and the older hover lifts step aside */
+.video-list, .sc-list { overflow-x: hidden; }
+.lens-on .glass #listen .platforms { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lens-on .glass .work:hover, .lens-on .glass .latest:hover, .lens-on .latest:hover { transform: none; }
+.lens-on .shot:hover img { transform: none; }
+.lens-on .works { position: relative; }
