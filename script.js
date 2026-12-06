@@ -397,7 +397,7 @@
     menu: { rim: 16, bend: 10, padY: 7, padX: 13 },
     // list panels: the lens overhangs the panel's sides and bends its edges like the menu
     releases: { rim: 16, bend: 10, padX: 6 },
-    video: { rim: 16, bend: 10, padX: 6 },
+    video: { rim: 6, bend: 6, padX: 6 },
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let cfg = { ...DEFAULTS, sec: clone(SECTION_DEFAULTS) };
@@ -547,8 +547,9 @@
     host.append(lens);
     const rim = lens.querySelector(".lens-rim"), glass = lens.querySelector(".lens-glass");
     const filter = canBend ? makeFilter() : null;
-    if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter =
-      `url(#${filter.id}) blur(var(--lens-blur)) saturate(var(--lens-sat)) brightness(var(--lens-bri)) contrast(var(--lens-con))`;
+    // the rim only bends: the crisp glass under it already gives the tint, so the rim can
+    // fade in and out over it without a brightness step
+    if (filter) rim.style.backdropFilter = rim.style.webkitBackdropFilter = `url(#${filter.id})`;
     let current = null, last = null, sizeKey = "", settle = 0;
 
     function moveTo(item, quiet) {

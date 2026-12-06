@@ -656,9 +656,7 @@ footer {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .lens.moving .lens-rim, .lens.restbend .lens-rim { opacity: 1; }
-.lens.moving .lens-rim { transition-duration: .12s; }
-.lens-bend .lens .lens-glass { -webkit-mask: linear-gradient(#000 0 0) content-box; mask: linear-gradient(#000 0 0) content-box; }
-.lens-bend .lens:not(.restbend):not(.moving) .lens-glass { -webkit-mask: none; mask: none; }
+.lens.moving .lens-rim { transition-duration: .35s; }
 /* outline, shine and colour fringe sit on top of both layers */
 .lens::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -817,7 +815,6 @@ footer {
   transition: box-shadow var(--lens-fade) ease, background var(--lens-fade) ease, border-color var(--lens-fade) ease;
 }
 .lens.flat:not(.moving) .lens-rim { opacity: 0; }
-.lens-bend .lens.flat:not(.moving) .lens-glass { -webkit-mask: none; mask: none; }
 /* menu links: letter-spacing leaves a gap after the last letter; balance it so the
    lens centres on the word */
 .lens-on .nav nav a { padding-left: .12em; }
@@ -845,3 +842,12 @@ footer {
 @media (max-width: 760px) {
   #listen .platforms { --logo-size: 40px; --logo-py: 22px; }
 }
+
+/* scrollbars in the site's colours: thin, dark track, soft grey handle */
+:root { color-scheme: dark; }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
