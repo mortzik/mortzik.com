@@ -376,6 +376,9 @@
     edge: .35,         // brightness of the outline
     highlight: .26,    // brightness of the top shine
     shadow: .45,       // drop shadow
+    // glass containers ("pads") behind the releases and the streaming logos
+    relRadius: 24, relPadX: 22, relPadY: 6, relTint: .16, relEdge: .28, relShine: .45, relShadow: .35,
+    logoRadius: 36, logoPadX: 10, logoPadY: 8, logoGap: 0, logoTint: .16, logoEdge: .28, logoShine: .45, logoShadow: .35,
   };
   let cfg = { ...DEFAULTS };
   if (tune) { try { Object.assign(cfg, JSON.parse(localStorage.getItem("lensTune") || "{}")); } catch (e) {} }
@@ -530,6 +533,16 @@
     v("--lens-tint", cfg.tint); v("--lens-edge", cfg.edge); v("--lens-hi", cfg.highlight); v("--lens-shadow", cfg.shadow);
     v("--lens-fringe", cfg.fringe); v("--lens-fringe-rest", cfg.fringeRest);
     root.classList.toggle("lens-restbend", !!cfg.restBend);
+    const pads = [[document.getElementById("release-list"), "rel"], [document.querySelector("#listen .platforms"), "logo"]];
+    pads.forEach(([el, k]) => {
+      if (!el) return;
+      const sv = (n, val) => el.style.setProperty(n, val);
+      sv("--pad-radius", cfg[k + "Radius"] + "px");
+      sv("--pad-px", cfg[k + "PadX"] + "px"); sv("--pad-py", cfg[k + "PadY"] + "px");
+      sv("--pad-tint", cfg[k + "Tint"]); sv("--pad-edge", cfg[k + "Edge"]);
+      sv("--pad-shine", cfg[k + "Shine"]); sv("--pad-shadow", cfg[k + "Shadow"]);
+      if (k === "logo") sv("--pad-gap", cfg.logoGap + "px");
+    });
     mapCache.clear();
     lenses.forEach(l => l.refresh());
   }
@@ -583,6 +596,25 @@
         ["edge", "Outline", 0, 1, .05, ""],
         ["highlight", "Top shine", 0, .8, .02, ""],
         ["shadow", "Shadow", 0, 1, .05, ""],
+      ]],
+      ["Releases pad", [
+        ["relRadius", "Corner radius", 0, 60, 1, "px"],
+        ["relPadX", "Inner space, sides", 0, 60, 1, "px"],
+        ["relPadY", "Inner space, top / bottom", 0, 40, 1, "px"],
+        ["relTint", "White tint", 0, .4, .01, ""],
+        ["relEdge", "Outline", 0, 1, .02, ""],
+        ["relShine", "Top shine", 0, 1, .05, ""],
+        ["relShadow", "Shadow", 0, 1, .05, ""],
+      ]],
+      ["Streaming logos pad", [
+        ["logoRadius", "Corner radius", 0, 60, 1, "px"],
+        ["logoPadX", "Inner space, sides", 0, 60, 1, "px"],
+        ["logoPadY", "Inner space, top / bottom", 0, 40, 1, "px"],
+        ["logoGap", "Space between logos", 0, 40, 1, "px"],
+        ["logoTint", "White tint", 0, .4, .01, ""],
+        ["logoEdge", "Outline", 0, 1, .02, ""],
+        ["logoShine", "Top shine", 0, 1, .05, ""],
+        ["logoShadow", "Shadow", 0, 1, .05, ""],
       ]],
     ];
     const panel = document.createElement("aside");

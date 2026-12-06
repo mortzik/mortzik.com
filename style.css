@@ -753,3 +753,20 @@ footer {
 .lens-on .glass .work:hover, .lens-on .glass .latest:hover, .lens-on .latest:hover { transform: none; }
 .lens-on .shot:hover img { transform: none; }
 .lens-on .works { position: relative; }
+
+/* Glass "pads" behind the releases and the streaming logos: driven by variables so the
+   lens tuning panel can adjust them; the fallbacks are the normal look. */
+.glass #release-list.releases, .glass #listen .platforms {
+  border-radius: var(--pad-radius);
+  padding: var(--pad-py) var(--pad-px);
+  background: linear-gradient(160deg, rgb(255 255 255 / var(--pad-tint)) 0%, rgb(255 255 255 / calc(var(--pad-tint) * .31)) 45%, rgb(255 255 255 / calc(var(--pad-tint) * .56)) 100%);
+  border: 1px solid rgb(255 255 255 / var(--pad-edge));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--pad-shine)),
+    inset 0 -1px 0 rgb(255 255 255 / calc(var(--pad-shine) * .18)),
+    inset 1px 0 0 rgb(255 255 255 / calc(var(--pad-shine) * .27)),
+    0 10px 40px rgb(0 0 0 / var(--pad-shadow));
+}
+#release-list { --pad-radius: 24px; --pad-px: 22px; --pad-py: 6px; --pad-tint: .16; --pad-edge: .28; --pad-shine: .45; --pad-shadow: .35; }
+#listen .platforms { --pad-radius: 36px; --pad-px: 10px; --pad-py: 8px; --pad-gap: 0px; --pad-tint: .16; --pad-edge: .28; --pad-shine: .45; --pad-shadow: .35; gap: var(--pad-gap); }
+@media (max-width: 760px) { #listen .platforms { --pad-radius: 28px; } }
