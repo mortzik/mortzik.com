@@ -30,7 +30,7 @@ bio: >-
   include *Fractal*, with Amirali Khatibi and Helia Jalnick, and *V.04*, with
   Helia Jalnick.
 portrait: /images/web/portrait.jpg
-lens_effect: true
+lens_effect: false
 glass_style: false
 about_image: /images/web/about/blue-wall.jpg
 about_text_side: right
