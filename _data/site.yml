@@ -30,6 +30,11 @@ bio: >-
   include *Fractal*, with Amirali Khatibi and Helia Jalnick, and *V.04*, with
   Helia Jalnick.
 portrait: /images/web/portrait.jpg
+lens_effect: true
+glass_style: false
+about_image: /images/web/about/blue-wall.jpg
+about_text_side: right
+about_focus: 30% center
 email: mortzik@icloud.com
 spotify_artist_id: 0WtDQZO3kj4LH0rTwA5Lis
 soundcloud_url: https://soundcloud.com/mortzik
@@ -73,8 +78,3 @@ social_links:
     url: https://t.me/mortzik
   - label: Instagram
     url: https://www.instagram.com/mortzik
-about_image: /images/web/about/blue-wall.jpg
-about_text_side: right
-about_focus: 30% center
-glass_style: true
-lens_effect: true
