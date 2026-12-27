@@ -193,8 +193,8 @@ body.menu-open .band-head.docked { opacity: 0; }
    backdrop behind Spotify's rounded corners */
 .player iframe, .video-frame iframe { color-scheme: normal; }
 .player iframe { display: block; width: 100%; height: 100%; min-height: 452px; border: 0; }
-.player.spotify { background: transparent; border: 0; border-radius: 12px; }
-.player.spotify iframe { border-radius: 12px; }
+.player.spotify { background: transparent; border: 0; border-radius: var(--radius-panel); }
+.player.spotify iframe { border-radius: var(--radius-panel); }
 
 .sc { position: relative; display: flex; flex-direction: column; height: 452px; }
 .sc-engine { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; }
@@ -262,7 +262,9 @@ body.menu-open .band-head.docked { opacity: 0; }
 .platforms a[data-brand="bandcamp"]     { --brand: var(--brand-bandcamp); }
 
 /* ---------- releases: a track list ---------- */
-.releases { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-rule); }
+/* releases sit in the same dark box as the Spotify and SoundCloud players */
+.release-box { background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); padding: var(--space-2xs) var(--space-lg) var(--space-lg); }
+.releases { list-style: none; margin: 0; padding: 0; }
 .releases li {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 6fr) 4ch; gap: var(--space-md); align-items: center;
   padding: var(--space-sm) 0; border-bottom: 1px solid var(--color-rule);
@@ -386,6 +388,7 @@ a.work-img:focus-visible { outline: 2px solid var(--color-focus); outline-offset
   .sc { height: 420px; }
   .player, .player iframe { min-height: 380px; }
   .platforms { gap: 0 var(--space-md); }
+  .release-box { padding: 0 var(--space-md) var(--space-md); }
 }
 
 @media (prefers-reduced-motion: reduce) {

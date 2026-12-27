@@ -157,6 +157,7 @@ permalink: /v2/
         <h2 class="band-head">Releases</h2>
         <div class="band-body">
           {%- assign releases_shown = 8 %}
+          <div class="release-box">
           <ol class="releases" id="release-list">
             {%- for r in releases %}
             <li{% if forloop.index > releases_shown %} class="extra"{% endif %}>
@@ -173,6 +174,7 @@ permalink: /v2/
           <button type="button" class="more-releases btn ghost" aria-controls="release-list" aria-expanded="false"
                   data-more="Show all {{ releases.size }} releases" data-less="Show fewer">Show all {{ releases.size }} releases</button>
           {%- endif %}
+          </div>
         </div>
       </div>
     </section>

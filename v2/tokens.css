@@ -15,6 +15,6 @@
   --color-accent: #01D650; --color-accent-ink: #000000; --color-focus: #01D650;
   --color-logo-paper: #F2F0EA; --color-logo-ink: #0E0E10; --color-scrim: #000000;
   --font-display: "JetBrains Mono", ui-monospace, monospace; --font-body: "JetBrains Mono", ui-monospace, monospace; --font-outlier: var(--font-body);
-  --radius-card: 6px; --radius-panel: 10px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --radius-card: 12px; --radius-panel: 12px; /* one curve everywhere, matching the Spotify embed's 12px */ --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.03em; --display-weight: 500;
 }
