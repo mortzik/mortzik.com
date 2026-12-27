@@ -69,8 +69,8 @@ content:
     path: _data/site.yml
     format: yaml
     fields:
-      - { name: roles, label: Role line (top of the site), type: string, description: "e.g. Electronic music · Soundtrack · Audio-visual" }
-      - { name: intro, label: Short description (search engines & link previews only), type: text }
+      - { name: roles, label: Headline (top of the site), type: string, description: "Your roles, separated by · e.g. Electronic music · Soundtrack · Audio-visual. Shown as: Electronic music, soundtrack, audio-visual" }
+      - { name: intro, label: Short description, type: text, description: "One sentence under the headline. Also used by search engines and link previews." }
       - name: hero_slides
         label: Hero slides (full-screen photos at the top)
         description: Landscape photos work best. They fade in this order.
@@ -79,17 +79,9 @@ content:
         fields:
           - { name: image, label: Photo, type: image }
           - { name: caption, label: Caption, type: string }
-      - { name: tagline, label: Tagline, type: string }
       - { name: bio, label: Bio, type: text, description: "Leave an empty line between paragraphs." }
-      - { name: portrait, label: Portrait photo, type: image, description: "Shown next to the bio. Leave empty to show the logo." }
-      - { name: lens_effect, label: Liquid lens on hover, type: boolean, description: "A glass lens glides over menus, lists and logos. Bends the text underneath in Chrome and Edge; frost only in Safari. Test it first at mortzik.com/?lens=1" }
-      - { name: glass_style, label: Glass style, type: boolean, description: "Frosted glass on the menu, latest release box, bio panel and buttons. Untick for the flat, square look." }
-      - { name: about_image, label: About photo (full width), type: image, description: "Large photo behind the bio. When set, it replaces the portrait layout." }
-      - name: about_text_side
-        label: Bio position on the About photo
-        type: select
-        options:
-          values: [right, left]
+      - { name: about_image, label: About photo, type: image, description: "Shown next to the bio, cropped to a tall frame (a wide shot on phones)." }
+      - { name: portrait, label: Spare About photo, type: image, description: "Used only if the About photo above is empty." }
       - { name: about_focus, label: About photo focus, type: string, description: "Which part of the photo stays in view when cropped, e.g. '30% center' keeps the left side." }
       - { name: email, label: Contact email, type: string }
       - { name: spotify_artist_id, label: Spotify artist ID, type: string }

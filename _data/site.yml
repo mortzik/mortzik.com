@@ -15,7 +15,6 @@ hero_slides:
     caption: Luminary — Bright Festival, Leipzig 2021
   - image: /images/web/tcs-2-10-e-img_6245.jpg
     caption: NOXTE IV — TCS Berlin 2021
-tagline: Sound, perception & polyrhythm.
 bio: >-
   Mortzik is an Iranian electronic music producer and soundtrack composer with a
   background in electronics engineering. Drawing on synesthesia, he builds
@@ -30,10 +29,7 @@ bio: >-
   include *Fractal*, with Amirali Khatibi and Helia Jalnick, and *V.04*, with
   Helia Jalnick.
 portrait: /images/web/portrait.jpg
-lens_effect: false
-glass_style: false
 about_image: /images/web/about/blue-wall.jpg
-about_text_side: right
 about_focus: 30% center
 email: mortzik@icloud.com
 spotify_artist_id: 0WtDQZO3kj4LH0rTwA5Lis
