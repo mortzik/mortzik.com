@@ -111,10 +111,8 @@ permalink: /v2/
     <!-- LISTEN: the SoundCloud player is the moment; the mixer figure answers the pointer -->
     <section id="listen" class="band">
       <div class="wrap split">
-        <div class="band-head">
-          <h2>Listen</h2>
-          <div class="figure" id="mixer" aria-label="A mixing desk of eight faders that follow the pointer"></div>
-        </div>
+        <h2 class="band-head">Listen</h2>
+        <div class="figure-cell"><div class="figure" id="mixer" aria-label="A mixing desk of eight faders that follow the pointer"></div></div>
         <div class="band-body">
           <div class="players">
             <!-- SoundCloud: our own dark player. SoundCloud's widget plays the audio from a hidden frame. -->
@@ -287,5 +285,6 @@ permalink: /v2/
   <script src="/assets/hairline/kernel.js?v={{ v }}"></script>
   <script src="/assets/hairline/host.js?v={{ v }}"></script>
   <script type="module" src="/assets/hairline/mixer.js?v={{ v }}"></script>
+  <script src="/v2/v2.js?v={{ v }}"></script>
 </body>
 </html>

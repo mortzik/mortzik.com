@@ -70,6 +70,10 @@ a:hover { color: var(--color-accent); }
   padding-inline: var(--gutter);
   background: linear-gradient(color-mix(in srgb, var(--color-scrim) 70%, transparent), transparent);
 }
+/* once a section title has docked in the bar, the bar turns solid so the title reads over pictures */
+.nav::before { content: ""; position: absolute; inset: 0; background: var(--color-paper); border-bottom: 1px solid var(--color-rule); opacity: 0; transition: opacity var(--dur-short) var(--ease-out); pointer-events: none; }
+.nav.docked::before { opacity: 1; }
+.nav > * { position: relative; }
 .nav nav { display: flex; gap: var(--space-lg); }
 .nav nav a { font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; padding: var(--space-xs) 0; transition: color var(--dur-short) var(--ease-out); }
 .nav nav a:hover { color: var(--color-accent); }
@@ -156,9 +160,18 @@ a:hover { color: var(--color-accent); }
 /* ---------- bands: a quiet index column, the content beside it ---------- */
 .band { padding-block: var(--section-gap-s); border-top: 1px solid var(--color-rule); }
 .split { display: grid; grid-template-columns: var(--index-col) var(--body-col); gap: var(--gap-columns); align-items: start; }
-.band-head, .band-head h2 { font-size: var(--text-section); line-height: 1; }
-.band-head { position: sticky; top: calc(var(--nav-h) + var(--space-lg)); }
-.band-head.solo { position: static; margin-bottom: var(--space-xl); }
+.band-head { font-size: var(--text-section); line-height: 1; }
+/* Section titles scroll up into the menu bar and stay there, beside the logo, until
+   their section ends (v2.js docks them: shifts them right of the logo and scales them
+   down to fit the bar). Without the script they simply scroll with the page. */
+.band-head { z-index: calc(var(--z-sticky-nav) + 1); transform-origin: left top; transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
+.js-dock .band-head { position: sticky; top: var(--dock-top, 16px); }
+.band-head.docked { transform: translateX(var(--dock-x, 0px)) scale(var(--dock-s, .5)); }
+body.menu-open .band-head.docked { opacity: 0; }
+.band-head.solo { margin-bottom: var(--space-xl); }
+.split > .band-head { grid-column: 1; grid-row: 1; }
+.split > .figure-cell { grid-column: 1; grid-row: 2; align-self: start; }
+.split > .band-body { grid-column: 2; grid-row: 1 / span 2; }
 .band-body { min-width: 0; }
 
 /* ---------- about ---------- */
@@ -176,7 +189,12 @@ a:hover { color: var(--color-accent); }
 
 .players { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-md); }
 .player { border-radius: var(--radius-panel); overflow: hidden; background: var(--color-paper-2); border: 1px solid var(--color-rule); min-height: 452px; }
+/* embeds keep their own light colour scheme, so the browser does not paint a white
+   backdrop behind Spotify's rounded corners */
+.player iframe, .video-frame iframe { color-scheme: normal; }
 .player iframe { display: block; width: 100%; height: 100%; min-height: 452px; border: 0; }
+.player.spotify { background: transparent; border: 0; border-radius: 12px; }
+.player.spotify iframe { border-radius: 12px; }
 
 .sc { position: relative; display: flex; flex-direction: column; height: 452px; }
 .sc-engine { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; }
@@ -340,8 +358,8 @@ a.work-img:focus-visible { outline: 2px solid var(--color-focus); outline-offset
 }
 @media (max-width: 900px) {
   .split { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .band-head { position: static; }
-  .band-head .figure { display: none; }
+  .split > .band-head, .split > .band-body { grid-column: 1; grid-row: auto; }
+  .figure-cell { display: none; }
   .about { grid-template-columns: minmax(0, 1fr); }
   .about-photo { aspect-ratio: 3 / 2; }
   .video.with-list { grid-template-columns: minmax(0, 1fr); }
