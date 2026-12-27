@@ -162,7 +162,7 @@ a:hover { color: var(--color-accent); }
 .split { display: grid; grid-template-columns: var(--index-col) var(--body-col); gap: var(--gap-columns); align-items: start; }
 .band-head { font-size: var(--text-section); line-height: 1; }
 /* Section titles scroll up into the menu bar and stay there, beside the logo, until
-   their section ends (v2.js docks them: shifts them right of the logo and scales them
+   their section ends (site.js docks them: shifts them right of the logo and scales them
    down to fit the bar). Without the script they simply scroll with the page. */
 .band-head { z-index: calc(var(--z-sticky-nav) + 1); transform-origin: left top; transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-short) var(--ease-out); }
 .js-dock .band-head { position: sticky; top: var(--dock-top, 16px); }

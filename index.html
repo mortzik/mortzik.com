@@ -12,12 +12,14 @@
 {%- assign yt_playlist = s.youtube_playlist | default: "" -%}
 {%- if yt_playlist != "" %}{% assign has_video = true %}{% endif -%}
 {%- assign artist_url = "https://open.spotify.com/artist/" | append: s.spotify_artist_id -%}
+{%- assign icon_slugs = "spotify,applemusic,soundcloud,youtubemusic,amazonmusic,youtube,bandcamp,tidal,instagram,telegram" | split: "," -%}
+{%- assign v = site.time | date: '%s' -%}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mortzik — Electronic Music Producer &amp; Composer</title>
+  <title>Mortzik, electronic music producer and composer</title>
   <meta name="description" content="{{ s.intro | escape }}">
   <meta property="og:title" content="Mortzik">
   <meta property="og:description" content="{{ s.intro | escape }}">
@@ -31,18 +33,24 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v={{ site.time | date: '%s' }}">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="/assets/site/style.css?v={{ v }}">
 </head>
-<body{% if s.glass_style != false %} class="glass"{% endif %}{% if s.lens_effect %} data-lens="on"{% endif %}>
+<body>
   {%- include brand-icons.html %}
+
+  <!-- MRT/ZK grid monogram (from assets/logo-mark.svg), defined once and reused -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="-15 -15 530 420"><path fill="currentColor" fill-rule="evenodd" d="M60,62.96 L8.03,-15 L-15,-15 L-15,175 L15,175 L15,49.54 L60,117.04 L105,49.54 L105,175 L135,175 L135,-15 L111.97,-15ZM289.52,89.72 L291.93,88.51 L294.28,87.18 L296.56,85.73 L298.77,84.18 L300.89,82.52 L302.94,80.76 L304.89,78.89 L306.76,76.94 L308.52,74.89 L310.18,72.77 L311.73,70.56 L313.18,68.28 L314.51,65.93 L315.72,63.52 L316.82,61.05 L317.79,58.53 L318.64,55.97 L319.36,53.37 L319.95,50.73 L320.41,48.07 L320.74,45.39 L320.94,42.70 L321,40 L320.94,37.30 L320.74,34.61 L320.41,31.93 L319.95,29.27 L319.36,26.63 L318.64,24.03 L317.79,21.47 L316.82,18.95 L315.72,16.48 L314.51,14.07 L313.18,11.72 L311.73,9.44 L310.18,7.23 L308.52,5.11 L306.76,3.06 L304.89,1.11 L302.94,-0.76 L300.89,-2.52 L298.77,-4.18 L296.56,-5.73 L294.28,-7.18 L291.93,-8.51 L289.52,-9.72 L287.05,-10.82 L284.53,-11.79 L281.97,-12.64 L279.37,-13.36 L276.73,-13.95 L274.07,-14.41 L271.39,-14.74 L268.70,-14.94 L266.18,-15 L175,-15 L175,175 L205,175 L205,95 L242.18,95 L298.11,175 L333.44,175 L334.29,174.41 L277.87,93.69 L279.37,93.36 L281.97,92.64 L284.53,91.79 L287.05,90.82ZM273.26,16.08 L274.42,16.47 L275.57,16.91 L276.69,17.40 L277.78,17.96 L278.85,18.56 L279.89,19.22 L280.89,19.92 L281.86,20.68 L282.79,21.48 L283.67,22.33 L284.52,23.21 L285.32,24.14 L286.08,25.11 L286.78,26.11 L287.44,27.15 L288.04,28.22 L288.60,29.31 L289.09,30.43 L289.53,31.58 L289.92,32.74 L290.25,33.93 L290.52,35.12 L290.72,36.33 L290.88,37.55 L290.97,38.77 L291,40 L290.97,41.23 L290.88,42.45 L290.72,43.67 L290.52,44.88 L290.25,46.07 L289.92,47.26 L289.53,48.42 L289.09,49.57 L288.60,50.69 L288.04,51.78 L287.44,52.85 L286.78,53.89 L286.08,54.89 L285.32,55.86 L284.52,56.79 L283.67,57.67 L282.79,58.52 L281.86,59.32 L280.89,60.08 L279.89,60.78 L278.85,61.44 L277.78,62.04 L276.69,62.60 L275.57,63.09 L274.42,63.53 L273.26,63.92 L272.07,64.25 L270.88,64.52 L269.67,64.72 L268.45,64.88 L267.23,64.97 L265.82,65 L205,65 L205,15 L265.82,15 L267.23,15.03 L268.45,15.12 L269.67,15.28 L270.88,15.48 L272.07,15.75ZM455,175 L455,15 L515,15 L515,-15 L365,-15 L365,15 L425,15 L425,175ZM95,245 L-15,375 L-15,405 L135,405 L135,375 L25,375 L135,245 L135,215 L-15,215 L-15,245ZM205,295.11 L205,215 L175,215 L175,405 L205,405 L205,334.89 L285.47,405 L331.14,405 L227.84,315 L342.62,215 L296.95,215ZM515,405 L515,300 L410,300 L410,405Z"/></symbol>
+  </svg>
 
   <header class="nav">
     <a href="#top" class="brand" aria-label="Mortzik, back to top">
       <span class="badge"><svg aria-hidden="true"><use href="#mark"/></svg></span>
-      <span class="mono wordmark">MORTZIK</span>
+      <span class="wordmark">Mortzik</span>
     </a>
-    <button type="button" class="menu-toggle mono" aria-expanded="false" aria-controls="site-menu"><span class="mt-open">Menu</span><span class="mt-close">Close</span></button>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="mt-open">Menu</span><span class="mt-close">Close</span></button>
     <nav id="site-menu">
       <a href="#about">About</a>
       <a href="#listen">Listen</a>
@@ -54,234 +62,237 @@
     </nav>
   </header>
 
-  <!-- MRT/ZK grid monogram (from assets/logo-mark.svg), defined once and reused -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="mark" viewBox="-15 -15 530 420"><path fill="currentColor" fill-rule="evenodd" d="M60,62.96 L8.03,-15 L-15,-15 L-15,175 L15,175 L15,49.54 L60,117.04 L105,49.54 L105,175 L135,175 L135,-15 L111.97,-15ZM289.52,89.72 L291.93,88.51 L294.28,87.18 L296.56,85.73 L298.77,84.18 L300.89,82.52 L302.94,80.76 L304.89,78.89 L306.76,76.94 L308.52,74.89 L310.18,72.77 L311.73,70.56 L313.18,68.28 L314.51,65.93 L315.72,63.52 L316.82,61.05 L317.79,58.53 L318.64,55.97 L319.36,53.37 L319.95,50.73 L320.41,48.07 L320.74,45.39 L320.94,42.70 L321,40 L320.94,37.30 L320.74,34.61 L320.41,31.93 L319.95,29.27 L319.36,26.63 L318.64,24.03 L317.79,21.47 L316.82,18.95 L315.72,16.48 L314.51,14.07 L313.18,11.72 L311.73,9.44 L310.18,7.23 L308.52,5.11 L306.76,3.06 L304.89,1.11 L302.94,-0.76 L300.89,-2.52 L298.77,-4.18 L296.56,-5.73 L294.28,-7.18 L291.93,-8.51 L289.52,-9.72 L287.05,-10.82 L284.53,-11.79 L281.97,-12.64 L279.37,-13.36 L276.73,-13.95 L274.07,-14.41 L271.39,-14.74 L268.70,-14.94 L266.18,-15 L175,-15 L175,175 L205,175 L205,95 L242.18,95 L298.11,175 L333.44,175 L334.29,174.41 L277.87,93.69 L279.37,93.36 L281.97,92.64 L284.53,91.79 L287.05,90.82ZM273.26,16.08 L274.42,16.47 L275.57,16.91 L276.69,17.40 L277.78,17.96 L278.85,18.56 L279.89,19.22 L280.89,19.92 L281.86,20.68 L282.79,21.48 L283.67,22.33 L284.52,23.21 L285.32,24.14 L286.08,25.11 L286.78,26.11 L287.44,27.15 L288.04,28.22 L288.60,29.31 L289.09,30.43 L289.53,31.58 L289.92,32.74 L290.25,33.93 L290.52,35.12 L290.72,36.33 L290.88,37.55 L290.97,38.77 L291,40 L290.97,41.23 L290.88,42.45 L290.72,43.67 L290.52,44.88 L290.25,46.07 L289.92,47.26 L289.53,48.42 L289.09,49.57 L288.60,50.69 L288.04,51.78 L287.44,52.85 L286.78,53.89 L286.08,54.89 L285.32,55.86 L284.52,56.79 L283.67,57.67 L282.79,58.52 L281.86,59.32 L280.89,60.08 L279.89,60.78 L278.85,61.44 L277.78,62.04 L276.69,62.60 L275.57,63.09 L274.42,63.53 L273.26,63.92 L272.07,64.25 L270.88,64.52 L269.67,64.72 L268.45,64.88 L267.23,64.97 L265.82,65 L205,65 L205,15 L265.82,15 L267.23,15.03 L268.45,15.12 L269.67,15.28 L270.88,15.48 L272.07,15.75ZM455,175 L455,15 L515,15 L515,-15 L365,-15 L365,15 L425,15 L425,175ZM95,245 L-15,375 L-15,405 L135,405 L135,375 L25,375 L135,245 L135,215 L-15,215 L-15,245ZM205,295.11 L205,215 L175,215 L175,405 L205,405 L205,334.89 L285.47,405 L331.14,405 L227.84,315 L342.62,215 L296.95,215ZM515,405 L515,300 L410,300 L410,405Z"/></symbol>
-  </svg>
-
   <main id="top">
-    <!-- HERO: full-screen photos with a glitch transition -->
+    <!-- HERO: the installation photos are the first screen; one line of who, one action -->
     <section class="hero">
-      <!-- Full-screen slideshow of installation photos (edit in panel: Bio, links & contact → Hero slides) -->
       <div class="hero-media" aria-hidden="true">
         {%- for sl in s.hero_slides %}
-        <figure class="slide{% if forloop.first %} is-active{% endif %}" data-caption="{{ sl.caption | escape }}">
+        <figure class="slide{% if forloop.first %} is-active{% endif %}" data-caption="{{ sl.caption | replace: ' — ', ', ' | escape }}">
           <img {% if forloop.first %}src{% else %}data-src{% endif %}="{{ sl.image }}" alt="">
         </figure>
         {%- endfor %}
       </div>
-      <h1 class="sr-only">Mortzik</h1>
 
-      <div class="hero-bottom">
-        <div class="hero-intro">
-          {%- assign role_parts = s.roles | default: "Electronic music · Soundtrack · Audio-visual" | split: " · " %}
-          <p class="roles">{% for part in role_parts %}<span>{{ part }}{% unless forloop.last %} ·{% endunless %}</span>{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}</p>
+      <div class="hero-body wrap">
+        <div class="hero-text">
+          {%- assign roles = s.roles | default: "Electronic music · Soundtrack · Audio-visual" | split: " · " %}
+          <h1 class="hero-head">
+            <span class="sr-only">Mortzik: </span>{% for r in roles %}{% if forloop.first %}{{ r }}{% else %}{{ r | downcase }}{% endif %}{% unless forloop.last %}, {% endunless %}{% endfor %}</h1>
+          <p class="hero-sub">{{ s.intro }}</p>
+          <a class="btn" href="#listen">Listen</a>
         </div>
         {%- if latest %}
         {%- assign latest_link = latest.link | default: artist_url %}
         <a class="latest" href="{{ latest_link }}" target="_blank" rel="noopener">
-          {%- if latest.cover != "" and latest.cover %}<img src="{{ latest.cover | replace: '/images/web/', '/images/thumbs/' }}" alt="" width="120" height="120">{% endif %}
-          <span>
-            <span class="mono meta">Latest release · {{ latest.year }}</span>
+          {%- if latest.cover != "" and latest.cover %}<img src="{{ latest.cover | replace: '/images/web/', '/images/thumbs/' }}" alt="" width="96" height="96">{% endif %}
+          <span class="latest-text">
+            <span class="quiet">Latest release, {{ latest.year }}</span>
             <span class="latest-title">{{ latest.title }}</span>
-            <span class="mono listen">Listen ↗</span>
+            <span class="latest-go">Listen on Spotify</span>
           </span>
         </a>
         {%- endif %}
       </div>
+
       {%- if s.hero_slides.size > 0 %}
-      <p class="slide-info mono" aria-live="polite"><span class="slide-count">01 / {{ s.hero_slides.size | prepend: "0" | slice: -2, 2 }}</span><span class="slide-cap">{{ s.hero_slides[0].caption }}</span></p>
+      <p class="slide-info" aria-live="polite"><span class="slide-count">01 / {{ s.hero_slides.size | prepend: "0" | slice: -2, 2 }}</span><span class="slide-cap">{{ s.hero_slides[0].caption | replace: ' — ', ', ' }}</span></p>
       {%- endif %}
     </section>
 
-    <!-- ABOUT: with an About photo the bio sits over a full-width picture; otherwise portrait beside text -->
-    {%- if s.about_image and s.about_image != "" %}
-    {%- assign about_side = s.about_text_side | default: "right" %}
-    <section id="about" class="about-full text-{{ about_side }}">
-      <div class="section about-head"><h2 class="section-title"><span>About</span></h2></div>
-      <div class="about-stage">
-        <img class="about-photo" src="{{ s.about_image }}" alt="Mortzik performing live" loading="lazy" style="object-position: {{ s.about_focus | default: 'center' }};">
-        <div class="about-overlay">
-          <div class="about-text">
-            {{ s.bio | markdownify }}
-          </div>
+    <!-- ABOUT -->
+    <section id="about" class="band">
+      <div class="wrap split">
+        <h2 class="band-head">About</h2>
+        <div class="band-body about">
+          {%- assign about_img = s.about_image | default: s.portrait %}
+          {%- if about_img and about_img != "" %}
+          <img class="about-photo" src="{{ about_img }}" alt="Mortzik performing live" loading="lazy" style="object-position: {{ s.about_focus | default: 'center' }};">
+          {%- endif %}
+          <div class="about-text">{{ s.bio | markdownify }}</div>
         </div>
       </div>
     </section>
-    {%- else %}
-    <section id="about" class="section">
-      <h2 class="section-title"><span>About</span></h2>
-      <div class="about-grid">
-        {%- if s.portrait != "" and s.portrait %}
-        <img class="portrait" src="{{ s.portrait }}" alt="Mortzik">
-        {%- else %}
-        <div class="portrait placeholder" aria-hidden="true">
-          <span class="badge huge"><svg aria-hidden="true"><use href="#mark"/></svg></span>
-        </div>
-        {%- endif %}
-        <div class="about-text">
-          {{ s.bio | markdownify }}
-        </div>
-      </div>
-    </section>
-    {%- endif %}
 
-    <!-- LISTEN -->
-    <section id="listen" class="section">
-      <h2 class="section-title"><span>Listen</span></h2>
-      <div class="players">
-        <div class="player">
-          <iframe title="Mortzik on Spotify" src="https://open.spotify.com/embed/artist/{{ s.spotify_artist_id }}?utm_source=generator&theme=0" height="452" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-        </div>
-        <!-- SoundCloud: our own dark player. SoundCloud's widget plays the audio from a hidden frame. -->
-        <div class="player sc" data-url="{{ s.soundcloud_url }}">
-          <div class="sc-engine" aria-hidden="true"></div>
-          <div class="sc-now">
-            <img class="sc-art" alt="" hidden>
-            <div class="sc-meta">
-              <p class="sc-title">Loading SoundCloud…</p>
-              <a class="sc-link mono" href="{{ s.soundcloud_url }}" target="_blank" rel="noopener">Open on SoundCloud ↗</a>
+    <!-- LISTEN: the SoundCloud player is the moment; the mixer figure answers the pointer -->
+    <section id="listen" class="band">
+      <div class="wrap split">
+        <h2 class="band-head">Listen</h2>
+        <div class="figure-cell"><div class="figure" id="mixer" aria-label="A mixing desk of eight faders that follow the pointer"></div></div>
+        <div class="band-body">
+          <div class="players">
+            <!-- SoundCloud: our own dark player. SoundCloud's widget plays the audio from a hidden frame. -->
+            <div class="player sc" data-url="{{ s.soundcloud_url }}">
+              <div class="sc-engine" aria-hidden="true"></div>
+              <a class="sc-logo" href="{{ s.soundcloud_url }}" target="_blank" rel="noopener" aria-label="Mortzik on SoundCloud"><svg aria-hidden="true"><use href="#i-soundcloud"/></svg></a>
+              <div class="sc-now">
+                <img class="sc-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" hidden>
+                <div class="sc-meta">
+                  <p class="sc-title">Loading SoundCloud…</p>
+                  <a class="sc-link" href="{{ s.soundcloud_url }}" target="_blank" rel="noopener">Open on SoundCloud</a>
+                </div>
+                <button type="button" class="sc-play" aria-label="Play" disabled>
+                  <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+                  <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
+                </button>
+              </div>
+              <div class="sc-wave" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <canvas></canvas>
+              </div>
+              <div class="sc-time"><span class="sc-cur">0:00</span><span class="sc-dur">0:00</span></div>
+              <ol class="sc-list"></ol>
             </div>
-            <button type="button" class="sc-play" aria-label="Play" disabled>
-              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
-              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>
-            </button>
+            <div class="player spotify">
+              <iframe title="Mortzik on Spotify" src="https://open.spotify.com/embed/artist/{{ s.spotify_artist_id }}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
           </div>
-          <div class="sc-wave" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <canvas></canvas>
-          </div>
-          <div class="sc-time mono"><span class="sc-cur">0:00</span><span class="sc-dur">0:00</span></div>
-          <ol class="sc-list"></ol>
+          <ul class="platforms">
+            {%- for l in s.listen_links %}
+            {%- assign slug = l.label | downcase | replace: " ", "" | replace: "-", "" %}
+            <li><a href="{{ l.url }}" target="_blank" rel="noopener" data-brand="{{ slug }}">
+              {%- if icon_slugs contains slug %}<svg class="pl-icon" aria-hidden="true"><use href="#i-{{ slug }}"/></svg>{% endif %}<span>{{ l.label }}</span></a></li>
+            {%- endfor %}
+          </ul>
         </div>
       </div>
-      {%- assign icon_slugs = "spotify,applemusic,soundcloud,youtubemusic,amazonmusic,youtube,bandcamp,tidal,instagram,telegram" | split: "," %}
-      <ul class="platforms">
-        {%- for l in s.listen_links %}
-        {%- assign slug = l.label | downcase | replace: " ", "" | replace: "-", "" %}
-        <li><a href="{{ l.url }}" target="_blank" rel="noopener" aria-label="{{ l.label }}" title="{{ l.label }}" data-brand="{{ slug }}">
-          {%- if icon_slugs contains slug %}<svg class="pl-icon" aria-hidden="true"><use href="#i-{{ slug }}"/></svg>{% endif %}<span class="pl-name mono">{{ l.label }}</span></a></li>
-        {%- endfor %}
-      </ul>
-
     </section>
 
     <!-- RELEASES -->
-    <section id="releases" class="section">
-      <h2 class="section-title"><span>Releases</span></h2>
-      {%- assign releases_shown = 8 %}
-      <ol class="releases" id="release-list">
-        {%- for r in releases %}
-        <li{% if forloop.index > releases_shown %} class="extra"{% endif %}>
-          <span class="mono yr">{{ r.year }}</span>
-          <a class="t" href="{{ r.link | default: artist_url }}" target="_blank" rel="noopener">
-            {%- if r.cover != "" and r.cover %}<img class="cover" src="{{ r.cover | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ r.title }} cover art" loading="lazy" width="48" height="48">{% endif %}{{ r.title }}</a>
-          <span class="c">{{ r.type }}{% if r.credit != "" and r.credit %} · {{ r.credit | markdownify | remove: "<p>" | remove: "</p>" | strip }}{% endif %}</span>
-        </li>
-        {%- endfor %}
-      </ol>
-      {%- if releases.size > releases_shown %}
-      <!-- Only the newest releases show at first; this button reveals the rest -->
-      <button type="button" class="more-releases mono" aria-controls="release-list" aria-expanded="false"
-              data-more="Show all {{ releases.size }} releases" data-less="Show fewer">Show all {{ releases.size }} releases</button>
-      {%- endif %}
+    <section id="releases" class="band">
+      <div class="wrap split">
+        <h2 class="band-head">Releases</h2>
+        <div class="band-body">
+          {%- assign releases_shown = 8 %}
+          <div class="release-box">
+          <ol class="releases" id="release-list">
+            {%- for r in releases %}
+            <li{% if forloop.index > releases_shown %} class="extra"{% endif %}>
+              <a class="t" href="{{ r.link | default: artist_url }}" target="_blank" rel="noopener">
+                {%- if r.cover != "" and r.cover %}<img class="cover" src="{{ r.cover | replace: '/images/web/', '/images/thumbs/' }}" alt="" loading="lazy" width="56" height="56">{% endif %}
+                <span class="rt">{{ r.title }}</span></a>
+              <span class="rk">{{ r.type }}</span>
+              <span class="c">{% if r.credit != "" and r.credit %}{{ r.credit | replace: " · ", "<br>" | markdownify | remove: "<p>" | remove: "</p>" | strip }}{% endif %}</span>
+              <span class="yr">{{ r.year }}</span>
+            </li>
+            {%- endfor %}
+          </ol>
+          {%- if releases.size > releases_shown %}
+          <button type="button" class="more-releases btn ghost" aria-controls="release-list" aria-expanded="false"
+                  data-more="Show all {{ releases.size }} releases" data-less="Show fewer">Show all {{ releases.size }} releases</button>
+          {%- endif %}
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- VIDEO: a YouTube playlist link, or a list of single videos (edit in panel: Bio, links & contact) -->
+    <!-- VIDEO -->
     {%- if has_video %}
-    <section id="video" class="section">
-      <h2 class="section-title"><span>Video</span></h2>
-      <div class="video{% if yt_videos.size > 1 and yt_playlist == "" %} with-list{% endif %}"
-           data-playlist="{{ yt_playlist | escape }}">
-        <div class="video-frame">
-          <iframe title="Mortzik videos on YouTube" loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <section id="video" class="band">
+      <div class="wrap split">
+        <h2 class="band-head">Video</h2>
+        <div class="band-body">
+          <div class="video{% if yt_videos.size > 1 and yt_playlist == "" %} with-list{% endif %}" data-playlist="{{ yt_playlist | escape }}">
+            <div class="video-frame">
+              <iframe title="Mortzik videos on YouTube" loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            {%- if yt_videos.size > 0 and yt_playlist == "" %}
+            <div class="video-side">
+              <ol class="video-list">
+                {%- for vid in yt_videos %}
+                <li><button type="button" data-url="{{ vid.url | escape }}"><span class="vn">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span><span class="vt">{{ vid.title | default: "Untitled" }}</span>{% if vid.note != "" and vid.note %}<span class="vm">{{ vid.note | replace: " · ", ", " }}</span>{% endif %}</button></li>
+                {%- endfor %}
+              </ol>
+            </div>
+            {%- endif %}
+          </div>
+          <p class="more-link"><a href="https://www.youtube.com/@Mortzik" target="_blank" rel="noopener">More on YouTube</a></p>
         </div>
-        {%- if yt_videos.size > 0 and yt_playlist == "" %}
-        <div class="video-side">
-        <ol class="video-list">
-          {%- for v in yt_videos %}
-          <li><button type="button" data-url="{{ v.url | escape }}"><span class="mono vn">{{ forloop.index | prepend: "0" | slice: -2, 2 }}</span><span class="vt">{{ v.title | default: "Untitled" }}</span>{% if v.note != "" and v.note %}<span class="mono vm">{{ v.note }}</span>{% endif %}</button></li>
-          {%- endfor %}
-        </ol>
-        </div>
-        {%- endif %}
       </div>
-      <p class="more-link mono"><a href="https://www.youtube.com/@Mortzik" target="_blank" rel="noopener">More on YouTube ↗</a></p>
     </section>
     {%- endif %}
 
-    <!-- WORKS -->
-    <section id="works" class="section">
-      <h2 class="section-title"><span>Works</span></h2>
-      <div class="works">
-        {%- for w in site.data.works %}
-        <article class="work">
-          {%- if w.image != "" and w.image %}
-          {%- assign img_link = w.image_link | default: w.link %}
-          {%- if img_link != "" and img_link %}
-          <a class="work-img" href="{{ img_link }}" target="_blank" rel="noopener" aria-label="Open {{ w.title }}"><img src="{{ w.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ w.title }}" loading="lazy"><span class="mono open">Open ↗</span></a>
-          {%- else %}
-          <span class="work-img"><img src="{{ w.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ w.title }}" loading="lazy"></span>
-          {%- endif %}
-          {%- else %}
-          <!-- no image yet: a type tile keeps the grid aligned -->
-          <span class="work-img placeholder" aria-hidden="true"><span>{{ w.title }}</span></span>
-          {%- endif %}
-          <p class="mono meta">{% if w.year != "" and w.year %}{{ w.year }} · {% endif %}{{ w.category }}</p>
-          <h3>{{ w.title }}</h3>
-          <div class="desc">{{ w.description | markdownify }}</div>
-          {%- if w.credit != "" and w.credit %}<p class="credit mono">{{ w.credit | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
-          {%- if w.link != "" and w.link %}<a class="mono" href="{{ w.link }}" target="_blank" rel="noopener">{{ w.link_label | default: "View project" }} ↗</a>{% endif %}
-        </article>
-        {%- endfor %}
+    <!-- WORKS: pictures in pairs of unequal width, the wide one swapping sides each row -->
+    <section id="works" class="band">
+      <div class="wrap">
+        <h2 class="band-head solo">Works</h2>
+        <div class="works">
+          {%- for w in site.data.works %}
+          <article class="work">
+            {%- if w.image != "" and w.image %}
+            {%- assign img_link = w.image_link | default: w.link %}
+            {%- if img_link != "" and img_link %}
+            <a class="work-img" href="{{ img_link }}" target="_blank" rel="noopener" aria-label="Open {{ w.title }}"><img src="{{ w.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ w.title }}" loading="lazy"></a>
+            {%- else %}
+            <span class="work-img"><img src="{{ w.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ w.title }}" loading="lazy"></span>
+            {%- endif %}
+            {%- endif %}
+            <div class="work-text">
+              <h3>{{ w.title }}</h3>
+              <p class="quiet">{% if w.year != "" and w.year %}{{ w.year }}, {% endif %}{{ w.category | replace: " · ", ", " }}</p>
+              <div class="desc">{{ w.description | markdownify }}</div>
+              {%- if w.credit != "" and w.credit %}<p class="credit">{{ w.credit | replace: " · ", "<br>" | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>{% endif %}
+              {%- if w.link != "" and w.link %}<a class="go" href="{{ w.link }}" target="_blank" rel="noopener">{{ w.link_label | default: "View project" }}</a>{% endif %}
+            </div>
+          </article>
+          {%- endfor %}
+        </div>
+        <p class="more-link"><a href="https://www.instagram.com/mortzik" target="_blank" rel="noopener">More on Instagram, @mortzik</a></p>
       </div>
-      <p class="more-link mono"><a href="https://www.instagram.com/mortzik" target="_blank" rel="noopener">More on Instagram @mortzik ↗</a></p>
     </section>
 
     <!-- GALLERY -->
-    <section id="gallery" class="section">
-      <h2 class="section-title"><span>Gallery</span></h2>
-      {%- for g in site.data.gallery %}
-      <h3 class="mono sublabel{% if forloop.first %} first{% endif %}">{{ g.title }}</h3>
-      <div class="gallery">
-        {%- for ph in g.photos %}
-        <a class="shot" href="{{ ph.image }}" data-caption="{{ ph.caption | default: g.title | escape }}"><img src="{{ ph.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ ph.caption | default: g.title | escape }}" loading="lazy"></a>
+    <section id="gallery" class="band">
+      <div class="wrap">
+        <h2 class="band-head solo">Gallery</h2>
+        {%- for g in site.data.gallery %}
+        <figure class="g-set">
+          <div class="gallery">
+            {%- for ph in g.photos %}
+            <a class="shot" href="{{ ph.image }}" data-caption="{{ ph.caption | default: g.title | escape }}"><img src="{{ ph.image | replace: '/images/web/', '/images/thumbs/' }}" alt="{{ ph.caption | default: g.title | escape }}" loading="lazy"></a>
+            {%- endfor %}
+          </div>
+          <figcaption class="g-title">{{ g.title | replace: " · ", ", " }}</figcaption>
+        </figure>
         {%- endfor %}
       </div>
-      {%- endfor %}
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="section contact">
-      <h2 class="section-title"><span>Contact</span></h2>
-      <!-- One row: email on the left, social logos on the right -->
-      <div class="contact-row">
-      {%- if s.email != "" and s.email %}
-      <a class="email" href="mailto:{{ s.email }}">{{ s.email }}</a>
-      {%- endif %}
-      <ul class="platforms contact-links">
-        {%- for l in s.social_links %}
-        {%- assign slug = l.label | downcase | replace: " ", "" | replace: "-", "" %}
-        <li><a href="{{ l.url }}" target="_blank" rel="noopener" aria-label="{{ l.label }}" title="{{ l.label }}" data-brand="{{ slug }}">
-          {%- if icon_slugs contains slug %}<svg class="pl-icon" aria-hidden="true"><use href="#i-{{ slug }}"/></svg>{% endif %}<span class="pl-name mono">{{ l.label }}</span></a></li>
-        {%- endfor %}
-      </ul>
+    <!-- CONTACT: the page ends on the email -->
+    <section id="contact" class="band contact">
+      <div class="wrap">
+        <h2 class="band-head solo">Contact</h2>
+        <div class="contact-row">
+        {%- if s.email != "" and s.email %}
+        <a class="email" href="mailto:{{ s.email }}">{{ s.email }}</a>
+        {%- endif %}
+        <ul class="platforms socials">
+          {%- for l in s.social_links %}
+          {%- assign slug = l.label | downcase | replace: " ", "" | replace: "-", "" %}
+          <li><a href="{{ l.url }}" target="_blank" rel="noopener" data-brand="{{ slug }}">
+            {%- if icon_slugs contains slug %}<svg class="pl-icon" aria-hidden="true"><use href="#i-{{ slug }}"/></svg>{% endif %}<span>{{ l.label }}</span></a></li>
+          {%- endfor %}
+        </ul>
+        </div>
       </div>
     </section>
   </main>
 
   <div class="lightbox" id="lightbox" hidden>
-    <button class="lb-close mono" aria-label="Close">close ✕</button>
-    <img alt="">
-    <p class="mono lb-cap"></p>
+    <button class="lb-close" aria-label="Close">Close</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+    <p class="lb-cap"></p>
   </div>
 
-  <footer class="mono">
+  <footer class="foot wrap">
     <span class="foot-brand"><span class="badge small"><svg aria-hidden="true"><use href="#mark"/></svg></span>© Mortzik</span>
     <a href="#top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
   </footer>
 
-  <script src="/script.js?v={{ site.time | date: '%s' }}"></script>
+  <script src="/script.js?v={{ v }}"></script>
+  <script src="/assets/hairline/kernel.js?v={{ v }}"></script>
+  <script src="/assets/hairline/host.js?v={{ v }}"></script>
+  <script type="module" src="/assets/hairline/mixer.js?v={{ v }}"></script>
+  <script src="/assets/site/site.js?v={{ v }}"></script>
 </body>
 </html>
