@@ -345,9 +345,9 @@ a.work-img:focus-visible { outline: 2px solid var(--color-focus); outline-offset
 
 /* ---------- contact: the page ends on the email ---------- */
 .contact { padding-bottom: var(--section-gap); }
-.email { display: inline-block; font-size: clamp(1.5rem, 4.2vw, 3.75rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; text-decoration: none; overflow-wrap: anywhere; border-bottom: 2px solid var(--color-accent); padding-bottom: var(--space-2xs); transition: color var(--dur-short) var(--ease-out); }
+.email { display: inline-block; font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; border-bottom: 1px solid var(--color-accent); padding-bottom: var(--space-3xs); transition: color var(--dur-short) var(--ease-out); }
 .email:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 6px; transition: none; }
-.contact-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-xl); }
+.contact-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xl); }
 .socials { margin: 0; }
 
 /* ---------- footer ---------- */
