@@ -199,6 +199,12 @@ body.menu-open .band-head.docked { opacity: 0; }
 .sc { position: relative; display: flex; flex-direction: column; height: 452px; }
 .sc-engine { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; overflow: hidden; }
 .sc-engine iframe { width: 300px; height: 166px; border: 0; min-height: 0; }
+/* SoundCloud logo in the corner, as Spotify shows its own; the play button sits below it */
+.sc-logo { position: absolute; top: var(--space-md); right: var(--space-md); z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; color: var(--color-ink); transition: color var(--dur-short) var(--ease-out); }
+.sc-logo svg { width: 34px; height: 34px; fill: currentColor; }
+.sc-logo:hover { color: var(--brand-soundcloud); }
+.sc-logo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
+.sc-now .sc-play { align-self: end; margin-top: var(--space-xl); }
 .sc-now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; padding: var(--space-lg) var(--space-lg) var(--space-sm); }
 .sc-art { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-card); }
 .sc-meta { min-width: 0; grid-column: 2; }
